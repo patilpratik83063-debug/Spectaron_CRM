@@ -22,8 +22,24 @@ MGMT="https://api.supabase.com/v1/projects/${REF}"
 auth=(-H "Authorization: Bearer ${SUPABASE_ACCESS_TOKEN}" -H "Content-Type: application/json")
 PY=$(command -v python || command -v python3)
 
+case "$SUPABASE_ACCESS_TOKEN" in
+  sbp_*) ;;
+  *) echo "ERROR: SUPABASE_ACCESS_TOKEN must be your real token (starts with sbp_), not a placeholder." >&2; exit 1 ;;
+esac
+
 echo "1/6  Checking project access…"
-curl -fsS "${auth[@]}" "$MGMT" | "$PY" -c "import sys,json; d=json.load(sys.stdin); print('     project:', d.get('name'), '| region:', d.get('region'), '| status:', d.get('status'))"
+PROJECT_JSON=$(curl -sS -w '
+%{http_code}' "${auth[@]}" "$MGMT")
+code=${PROJECT_JSON##*$'
+'}; PROJECT_JSON=${PROJECT_JSON%$'
+'*}
+case "$code" in
+  200) ;;
+  401) echo "ERROR: Supabase rejected the token (401). It may be mistyped, revoked or expired. Create a new one: Supabase → Account → Access Tokens." >&2; exit 1 ;;
+  403|404) echo "ERROR: This token can't access project $REF (HTTP $code). Use a token from the account that owns the project." >&2; exit 1 ;;
+  *) echo "ERROR: Supabase Management API returned HTTP $code." >&2; exit 1 ;;
+esac
+printf '%s' "$PROJECT_JSON" | "$PY" -c "import sys,json; d=json.load(sys.stdin); print('     project:', d.get('name'), '| region:', d.get('region'), '| status:', d.get('status'))"
 
 echo "2/6  Fetching API keys (not printed)…"
 KEYS_JSON=$(curl -fsS "${auth[@]}" "$MGMT/api-keys?reveal=true")

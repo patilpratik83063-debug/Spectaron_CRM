@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import {
   PhoneCall, Timer, Flame, CalendarClock, Sparkles, Trophy, Smartphone, ArrowRight, PhoneIncoming, Phone, MessageCircle,
-  TrendingUp, TrendingDown, StickyNote, ArrowRightLeft, Bot, Target,
+  TrendingUp, TrendingDown, StickyNote, ArrowRightLeft, Bot, Target, Check,
 } from "lucide-react";
 import { useApp } from "@/store/app";
 import { Avatar, ButtonLink, Card, CardHeader, PageHeader, Tabs, EmptyState } from "@/components/ui";
@@ -177,6 +177,8 @@ export function DashboardPage() {
         description={new Date().toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" }) + (me?.role === "rep" ? " · your calls and follow-ups" : ` · ${org?.name}`)}
         actions={<Tabs value={range} onChange={setRange} items={[{ value: "today", label: "Today" }, { value: "7d", label: "7 days" }, { value: "30d", label: "30 days" }]} />}
       />
+
+      {can.manageTeam && <GettingStarted />}
 
       {can.manageTeam && m.stale.length > 0 && (
         <Link to="/team" className="mb-4 flex items-center gap-3 rounded-2xl border border-amber-200/80 bg-gradient-to-r from-amber-50 to-orange-50/40 px-4 py-3 text-sm text-amber-900 hover:border-amber-300">
@@ -356,5 +358,41 @@ export function DashboardPage() {
         </Link>
       )}
     </div>
+  );
+}
+
+function GettingStarted() {
+  const { data, leads, org } = useApp();
+  const steps = [
+    { done: data.knowledge_base.length > 0, title: "Add your products & price ranges", desc: "The AI uses only these facts in WhatsApp replies. It never invents prices.", to: "/knowledge", cta: "Add products" },
+    { done: leads.length > 0, title: "Add or import your leads", desc: "Import a CSV from Excel or Google Sheets, or add leads one by one.", to: "/leads", cta: "Add leads" },
+    { done: data.members.filter((m) => m.active).length > 1, title: "Invite your telecallers", desc: "Share an invite code. Reps sign in with their own Google account.", to: "/team", cta: "Invite team" },
+    { done: data.members.some((m) => !!m.device_id), title: "Install the phone app on reps' phones", desc: "Calls are recorded by the phone and AI notes appear here automatically.", to: "/team", cta: "Setup guide" },
+    { done: org?.plan !== "trial", title: "Choose your plan", desc: "From ₹599 per user per month. Pay by UPI, card or netbanking.", to: "/billing", cta: "See plans" },
+  ];
+  const doneCount = steps.filter((x) => x.done).length;
+  if (doneCount === steps.length) return null;
+  return (
+    <Card className="mb-4 overflow-hidden">
+      <div className="flex flex-col gap-3 border-b border-slate-100 p-5 sm:flex-row sm:items-center">
+        <div className="flex-1">
+          <p className="text-base font-semibold tracking-tight">Get Vistaleads.ai ready for your team</p>
+          <p className="text-sm text-slate-500">{doneCount} of {steps.length} done. Most teams finish in under 30 minutes.</p>
+        </div>
+        <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100 sm:w-56"><div className="bg-brand-gradient h-full rounded-full transition-all" style={{ width: `${Math.max(4, (doneCount / steps.length) * 100)}%` }} /></div>
+      </div>
+      <ol className="divide-y divide-slate-100">
+        {steps.map((st, i) => (
+          <li key={st.title} className="flex items-center gap-4 px-5 py-3.5">
+            <span className={cn("flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold", st.done ? "bg-accent-500 text-white" : "bg-slate-100 text-slate-500")}>{st.done ? <Check className="h-4 w-4" /> : i + 1}</span>
+            <div className="min-w-0 flex-1">
+              <p className={cn("text-sm font-medium", st.done && "text-slate-400 line-through")}>{st.title}</p>
+              {!st.done && <p className="text-xs text-slate-500">{st.desc}</p>}
+            </div>
+            {!st.done && <Link to={st.to} className="inline-flex h-8 shrink-0 items-center gap-1 rounded-[10px] border border-slate-200 bg-white px-3 text-xs font-medium hover:border-slate-300">{st.cta}<ArrowRight className="h-3.5 w-3.5" /></Link>}
+          </li>
+        ))}
+      </ol>
+    </Card>
   );
 }

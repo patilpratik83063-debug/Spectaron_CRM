@@ -10,7 +10,7 @@ export class SupabaseRepo implements Repo {
 
   constructor(url: string, anonKey: string) {
     this.client = createClient(url, anonKey, {
-      auth: { persistSession: true, autoRefreshToken: true },
+      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: "pkce" },
     });
   }
 

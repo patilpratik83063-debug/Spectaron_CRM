@@ -162,11 +162,13 @@ export function AppShell() {
           <button onClick={() => setPaletteOpen(true)} className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 md:hidden cursor-pointer" aria-label="Search"><Search className="h-5 w-5" /></button>
           {isDemo && <DemoSwitcher />}
           <Notifications />
-          <Button size="sm" variant="outline" className="hidden sm:inline-flex" onClick={() => setNewLead(true)}><Plus className="h-3.5 w-3.5" />Lead</Button>
+          <Button size="sm" variant={isDemo ? "outline" : "primary"} className={isDemo ? "hidden sm:inline-flex" : ""} onClick={() => setNewLead(true)}><Plus className="h-3.5 w-3.5" /><span className={isDemo ? "" : "hidden sm:inline"}>New lead</span></Button>
+{isDemo && (
           <Button size="sm" onClick={simulate} loading={simulating} title="Pretend a rep just finished a call on their Android phone">
             {!simulating && <Sparkles className="h-3.5 w-3.5" />}
             <span className="hidden sm:inline">Simulate call</span>
           </Button>
+          )}
         </header>
         <main className="min-w-0 flex-1 overflow-y-auto px-4 py-6 pb-28 lg:px-8 lg:pb-10 scrollbar-thin">
           <div key={loc.pathname} className="page-enter">
@@ -186,7 +188,7 @@ export function AppShell() {
           ))}
         </nav>
       </div>
-      <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} nav={nav} onNewLead={() => setNewLead(true)} onSimulate={simulate} />
+      <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} nav={nav} onNewLead={() => setNewLead(true)} onSimulate={isDemo ? simulate : undefined} />
       {newLead && <LeadFormDialog open onClose={() => setNewLead(false)} />}
     </div>
   );

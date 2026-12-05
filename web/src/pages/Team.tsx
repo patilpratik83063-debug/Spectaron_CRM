@@ -153,7 +153,7 @@ export function TeamPage() {
 }
 
 function inviteText(i: Invite, orgName: string) {
-  const link = `${window.location.origin}/join?code=${i.code}`;
+  const link = `${window.location.origin}/join?invite=${i.code}`;
   return `You're invited to join ${orgName} on Vistaleads.\n1. Install the Vistaleads app: ${window.location.origin}/app.apk\n2. Open it and enter invite code: ${i.code}\nOr join on the web: ${link}`;
 }
 function copyInvite(i: Invite, orgName: string) {

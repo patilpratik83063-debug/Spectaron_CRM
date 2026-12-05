@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
-import { Phone, Building2, KeyRound, ArrowRight, ArrowLeft, Mic, Sparkles, MessageCircle, BarChart3, Mail, Eye, EyeOff } from "lucide-react";
+import { Phone, Building2, KeyRound, ArrowRight, ArrowLeft, Mic, Sparkles, MessageCircle, BarChart3, ShieldCheck } from "lucide-react";
 import { useApp } from "@/store/app";
-import { repo, supabaseConfigured, enterDemo, exitDemo, type SupabaseRepo } from "@/lib/db";
+import { repo, supabaseConfigured, exitDemo, type SupabaseRepo } from "@/lib/db";
 import { Button, Card, Field, Input, Select, Avatar, Tabs, Wordmark } from "@/components/ui";
 import { toast, errorMessage } from "@/components/ui/toast";
 import { normalizePhone } from "@/lib/utils";
@@ -68,7 +68,7 @@ export function LoginPage() {
       <div className="flex items-center justify-center bg-white p-6 sm:p-10">
         <div className="w-full max-w-sm">
           <div className="mb-10 lg:hidden"><Brand /></div>
-          {isDemo ? <DemoLogin onPick={signInDemo} /> : <RealAuth />}
+          {!supabaseConfigured && !import.meta.env.DEV ? <NotConfigured /> : isDemo ? <DemoLogin onPick={signInDemo} /> : <GoogleAuth />}
         </div>
       </div>
     </div>
@@ -135,171 +135,51 @@ function DemoLogin({ onPick }: { onPick: (id: string) => void }) {
   );
 }
 
-type AuthMode = "signin" | "signup" | "forgot" | "phone";
-
-function RealAuth() {
+function GoogleAuth() {
   const client = (repo as SupabaseRepo).client;
-  const [mode, setMode] = useState<AuthMode>("signin");
   const [busy, setBusy] = useState(false);
-  const [f, setF] = useState({ name: "", email: "", password: "", phone: "", otp: "" });
-  const [otpSent, setOtpSent] = useState(false);
-  const [notice, setNotice] = useState<string | null>(null);
-  const [showPw, setShowPw] = useState(false);
-  const set = (k: keyof typeof f) => (e: { target: { value: string } }) => setF((x) => ({ ...x, [k]: e.target.value }));
-  const origin = window.location.origin;
-
-  const run = async (fn: () => Promise<void>) => {
+  const google = async () => {
     setBusy(true);
-    setNotice(null);
-    try {
-      await fn();
-    } catch (e) {
-      const msg = errorMessage(e);
-      toast.error(msg.includes("Invalid login") ? "Wrong email or password" : msg.includes("Email not confirmed") ? "Please confirm your email first" : "Couldn't continue", msg);
-    } finally {
+    const invite = new URLSearchParams(window.location.search).get("invite");
+    if (invite) sessionStorage.setItem("vistaleads-invite", invite);
+    const { error } = await client.auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo: window.location.origin, queryParams: { prompt: "select_account" } },
+    });
+    if (error) {
       setBusy(false);
+      toast.error("Google sign-in is not available", error.message.includes("provider is not enabled") ? "Enable the Google provider in Supabase → Authentication → Providers." : error.message);
     }
   };
-
-  const google = () =>
-    run(async () => {
-      const { error } = await client.auth.signInWithOAuth({ provider: "google", options: { redirectTo: origin, queryParams: { prompt: "select_account" } } });
-      if (error) throw error;
-    });
-
-  const submitEmail = (e: React.FormEvent) => {
-    e.preventDefault();
-    run(async () => {
-      if (mode === "signin") {
-        const { error } = await client.auth.signInWithPassword({ email: f.email.trim(), password: f.password });
-        if (error) throw error;
-      } else if (mode === "signup") {
-        if (f.password.length < 8) throw new Error("Use at least 8 characters for your password");
-        const { data, error } = await client.auth.signUp({ email: f.email.trim(), password: f.password, options: { data: { full_name: f.name.trim() }, emailRedirectTo: origin } });
-        if (error) throw error;
-        if (!data.session) setNotice(`We've sent a confirmation link to ${f.email}. Open it to activate your account.`);
-      } else if (mode === "forgot") {
-        const { error } = await client.auth.resetPasswordForEmail(f.email.trim(), { redirectTo: `${origin}/reset-password` });
-        if (error) throw error;
-        setNotice(`If an account exists for ${f.email}, a reset link is on its way.`);
-      }
-    });
-  };
-
-  const submitPhone = (e: React.FormEvent) => {
-    e.preventDefault();
-    run(async () => {
-      if (!otpSent) {
-        const { error } = await client.auth.signInWithOtp({ phone: normalizePhone(f.phone) });
-        if (error) throw error;
-        setOtpSent(true);
-        toast("OTP sent by SMS");
-      } else {
-        const { error } = await client.auth.verifyOtp({ phone: normalizePhone(f.phone), token: f.otp, type: "sms" });
-        if (error) throw error;
-      }
-    });
-  };
-
-  const title = { signin: "Welcome back", signup: "Create your account", forgot: "Reset your password", phone: "Sign in with mobile" }[mode];
-  const sub = { signin: "Sign in to your Vistaleads workspace.", signup: "14-day free trial. No card needed.", forgot: "We'll email you a secure reset link.", phone: "We'll send a one-time code by SMS." }[mode];
-
   return (
     <div>
-      <h2 className="text-[28px] font-semibold tracking-tight">{title}</h2>
-      <p className="mt-1 text-sm text-slate-500">{sub}</p>
-
-      {(mode === "signin" || mode === "signup") && (
-        <>
-          <Button variant="outline" className="mt-6 h-11 w-full" onClick={google} disabled={busy}><GoogleIcon />Continue with Google</Button>
-          <Divider label="or with email" />
-        </>
-      )}
-
-      {notice && <div className="mb-4 mt-4 rounded-2xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-900">{notice}</div>}
-
-      {mode === "phone" ? (
-        <form onSubmit={submitPhone} className="mt-6 space-y-3">
-          <Field label="Mobile number"><Input value={f.phone} onChange={set("phone")} placeholder="98XXXXXXXX" inputMode="tel" autoComplete="tel" disabled={otpSent} /></Field>
-          {otpSent && <Field label="6-digit OTP"><Input value={f.otp} onChange={set("otp")} inputMode="numeric" maxLength={6} autoFocus autoComplete="one-time-code" /></Field>}
-          <Button className="h-11 w-full" type="submit" loading={busy}>{otpSent ? "Verify & sign in" : <><Phone className="h-4 w-4" />Send OTP</>}</Button>
-          {otpSent && <button type="button" className="w-full text-xs text-slate-500 hover:underline cursor-pointer" onClick={() => setOtpSent(false)}>Change number</button>}
-        </form>
-      ) : (
-        <form onSubmit={submitEmail} className="space-y-3">
-          {mode === "signup" && <Field label="Your name"><Input value={f.name} onChange={set("name")} autoComplete="name" required /></Field>}
-          <Field label="Work email"><Input type="email" value={f.email} onChange={set("email")} autoComplete="email" placeholder="you@company.com" required /></Field>
-          {mode !== "forgot" && (
-            <div>
-              <div className="mb-1.5 flex items-center justify-between">
-                <label className="text-xs font-medium text-slate-600">Password</label>
-                {mode === "signin" && <button type="button" onClick={() => setMode("forgot")} className="text-xs font-medium text-brand-700 hover:underline cursor-pointer">Forgot password?</button>}
-              </div>
-              <div className="relative">
-                <Input type={showPw ? "text" : "password"} value={f.password} onChange={set("password")} autoComplete={mode === "signup" ? "new-password" : "current-password"} minLength={mode === "signup" ? 8 : undefined} required className="pr-10" />
-                <button type="button" onClick={() => setShowPw((v) => !v)} className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-slate-400 hover:text-slate-700 cursor-pointer" aria-label={showPw ? "Hide password" : "Show password"}>{showPw ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}</button>
-              </div>
-              {mode === "signup" && <p className="mt-1 text-xs text-slate-500">At least 8 characters</p>}
-            </div>
-          )}
-          <Button className="h-11 w-full" type="submit" loading={busy}>
-            {mode === "signin" ? "Sign in" : mode === "signup" ? "Create account" : <><Mail className="h-4 w-4" />Send reset link</>}
-          </Button>
-        </form>
-      )}
-
-      <div className="mt-5 space-y-2 text-center text-sm text-slate-500">
-        {mode === "signin" && <p>New to Vistaleads? <button onClick={() => setMode("signup")} className="font-semibold text-brand-700 hover:underline cursor-pointer">Start free trial</button></p>}
-        {mode === "signup" && <p>Already have an account? <button onClick={() => setMode("signin")} className="font-semibold text-brand-700 hover:underline cursor-pointer">Sign in</button></p>}
-        {(mode === "forgot" || mode === "phone") && <p><button onClick={() => { setMode("signin"); setOtpSent(false); }} className="inline-flex items-center gap-1 font-semibold text-brand-700 hover:underline cursor-pointer"><ArrowLeft className="h-3.5 w-3.5" />Back to sign in</button></p>}
-        {(mode === "signin" || mode === "signup") && <p><button onClick={() => setMode("phone")} className="inline-flex items-center gap-1 hover:text-slate-800 hover:underline cursor-pointer"><Phone className="h-3.5 w-3.5" />Use mobile OTP instead</button></p>}
-      </div>
-
-      <button onClick={enterDemo} className="group mt-8 flex w-full items-center gap-3 rounded-2xl border border-dashed border-brand-200 bg-brand-50/50 p-3.5 text-left hover:border-brand-300 hover:bg-brand-50 cursor-pointer">
-        <span className="bg-brand-gradient flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-white"><Sparkles className="h-4 w-4" /></span>
-        <span className="flex-1"><span className="block text-sm font-semibold text-brand-900">Explore the live demo</span><span className="block text-xs text-brand-800/70">No sign-up. Sample data stays in your browser.</span></span>
-        <ArrowRight className="h-4 w-4 text-brand-400 transition-transform group-hover:translate-x-0.5" />
-      </button>
-      <p className="mt-6 text-center text-[11px] text-slate-400">By continuing you agree to the Terms and Privacy Policy. Data stored in India (DPDP Act).</p>
+      <h2 className="text-[28px] font-semibold tracking-tight">Welcome to Vistaleads.ai</h2>
+      <p className="mt-1 text-sm text-slate-500">Sign in or create your workspace with your Google account. New teams get a 14-day free trial, no card needed.</p>
+      <Button variant="outline" className="mt-8 h-12 w-full text-[15px] shadow-card" onClick={google} loading={busy}>
+        {!busy && <GoogleIcon />}Continue with Google
+      </Button>
+      <ul className="mt-8 space-y-2.5 text-sm text-slate-600">
+        {["One click, no passwords to remember", "Invite your team: they sign in with their own Google account", "Your data stays private to your business (India data residency)"].map((t) => (
+          <li key={t} className="flex gap-2"><ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-accent-500" />{t}</li>
+        ))}
+      </ul>
+      <p className="mt-10 text-center text-[11px] text-slate-400">By continuing you agree to the Terms and Privacy Policy (DPDP Act compliant).</p>
     </div>
   );
 }
 
-/** Landing page for the password-reset email link. */
-export function ResetPasswordPage() {
-  const client = (repo as SupabaseRepo).client;
-  const [pw, setPw] = useState("");
-  const [pw2, setPw2] = useState("");
-  const [busy, setBusy] = useState(false);
-  const submit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (pw.length < 8) return toast.error("Use at least 8 characters");
-    if (pw !== pw2) return toast.error("Passwords don't match");
-    setBusy(true);
-    const { error } = await client.auth.updateUser({ password: pw });
-    setBusy(false);
-    if (error) return toast.error("Couldn't update password", error.message);
-    toast("Password updated. You're signed in.");
-    window.location.href = "/";
-  };
+function NotConfigured() {
   return (
-    <div className="flex min-h-full items-center justify-center p-6">
-      <Card className="w-full max-w-sm p-7 shadow-pop">
-        <Brand />
-        <h2 className="mt-6 text-xl font-semibold">Choose a new password</h2>
-        <form onSubmit={submit} className="mt-5 space-y-3">
-          <Field label="New password"><Input type="password" value={pw} onChange={(e) => setPw(e.target.value)} autoComplete="new-password" autoFocus /></Field>
-          <Field label="Confirm password"><Input type="password" value={pw2} onChange={(e) => setPw2(e.target.value)} autoComplete="new-password" /></Field>
-          <Button className="h-11 w-full" type="submit" loading={busy}>Update password</Button>
-        </form>
-      </Card>
+    <div>
+      <h2 className="text-2xl font-semibold tracking-tight">Almost there</h2>
+      <p className="mt-2 text-sm text-slate-500">This build has no backend configured. Set <code>VITE_SUPABASE_URL</code> and <code>VITE_SUPABASE_ANON_KEY</code> in <code>web/.env</code> and rebuild.</p>
     </div>
   );
 }
 
 export function OnboardingPage({ onBack }: { onBack?: () => void }) {
   const { createOrganization, joinOrganization, signOut, isDemo } = useApp();
-  const inviteCode = new URLSearchParams(window.location.search).get("code") ?? "";
+  const inviteCode = new URLSearchParams(window.location.search).get("invite") ?? sessionStorage.getItem("vistaleads-invite") ?? "";
   const [mode, setMode] = useState<"create" | "join">(inviteCode ? "join" : "create");
   const [busy, setBusy] = useState(false);
   const signupPhone = sessionStorage.getItem("vistaleads-signup-phone") ?? "";
@@ -329,6 +209,7 @@ export function OnboardingPage({ onBack }: { onBack?: () => void }) {
         toast("You've joined the team");
       }
       sessionStorage.removeItem("vistaleads-signup-phone");
+      sessionStorage.removeItem("vistaleads-invite");
     } catch (e) {
       toast.error("Could not continue", errorMessage(e));
     } finally {
@@ -352,12 +233,12 @@ export function OnboardingPage({ onBack }: { onBack?: () => void }) {
               <Field label="Email for daily digest"><Input type="email" value={f.email} onChange={set("email")} /></Field>
             </>
           ) : (
-            <Field label="Invite code" className="sm:col-span-2" hint={isDemo ? "Demo code: SAHY42 (joins Sahyadri Tours as a rep)" : "Ask your owner for the 6-letter code"}>
+            <Field label="Invite code" className="sm:col-span-2" hint={isDemo ? "Demo code: SAHY42 (joins Sahyadri Tours as a rep)" : "From your invite link, or ask your owner for the 6-letter code"}>
               <Input value={f.code} onChange={set("code")} className="uppercase tracking-widest" maxLength={6} />
             </Field>
           )}
           <Field label="Your name"><Input value={f.member_name} onChange={set("member_name")} /></Field>
-          <Field label="Your mobile"><Input value={f.phone} onChange={set("phone")} inputMode="tel" /></Field>
+          <Field label="Mobile (optional)" hint="Used to match calls from your phone. No verification needed."><Input value={f.phone} onChange={set("phone")} inputMode="tel" placeholder="98XXXXXXXX" /></Field>
         </div>
         <div className="mt-6 flex items-center justify-between">
           <button className="text-xs text-slate-500 hover:underline cursor-pointer" onClick={() => (onBack ? onBack() : signOut())}>Back</button>

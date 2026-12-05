@@ -17,7 +17,7 @@ type Item =
   | { kind: "lead"; id: string; label: string; sub: string; run: () => void; lead: ReturnType<typeof useApp>["leads"][number] }
   | { kind: "page" | "action"; id: string; label: string; sub?: string; icon: React.ComponentType<{ className?: string }>; run: () => void };
 
-export function CommandPalette({ open, onClose, nav, onNewLead, onSimulate }: { open: boolean; onClose: () => void; nav: NavEntry[]; onNewLead: () => void; onSimulate: () => void }) {
+export function CommandPalette({ open, onClose, nav, onNewLead, onSimulate }: { open: boolean; onClose: () => void; nav: NavEntry[]; onNewLead: () => void; onSimulate?: () => void }) {
   const { leads } = useApp();
   const navigate = useNavigate();
   const [q, setQ] = useState("");
@@ -39,7 +39,7 @@ export function CommandPalette({ open, onClose, nav, onNewLead, onSimulate }: { 
     const go = (to: string) => () => { navigate(to); onClose(); };
     const actions: Item[] = [
       { kind: "action", id: "new-lead", label: "Create a new lead", icon: Plus, run: () => { onClose(); onNewLead(); } },
-      { kind: "action", id: "simulate", label: "Simulate a rep call (demo)", sub: "Upload → AI notes → CRM", icon: Sparkles, run: () => { onClose(); onSimulate(); } },
+      ...(onSimulate ? [{ kind: "action" as const, id: "simulate", label: "Simulate a rep call (demo)", sub: "Upload → AI notes → CRM", icon: Sparkles, run: () => { onClose(); onSimulate(); } }] : []),
     ];
     const pages: Item[] = nav.map((n) => ({ kind: "page", id: n.to, label: n.label, icon: n.icon, run: go(n.to) }));
     const leadMatches: Item[] = (query

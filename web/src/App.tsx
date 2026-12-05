@@ -3,7 +3,7 @@ import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { AppProvider, useApp } from "@/store/app";
 import { Toaster } from "@/components/ui/toast";
 import { AppShell } from "@/components/layout/AppShell";
-import { LoginPage, OnboardingPage, ResetPasswordPage } from "@/pages/Auth";
+import { LoginPage, OnboardingPage } from "@/pages/Auth";
 import { Logo } from "@/components/ui";
 
 const page = <T extends string>(loader: () => Promise<Record<T, React.ComponentType>>, name: T) =>
@@ -37,7 +37,6 @@ function Gate() {
   const hash = useHash();
   const joinLink = window.location.pathname === "/join";
 
-  if (!isDemo && window.location.pathname === "/reset-password" && status !== "loading") return <ResetPasswordPage />;
   if (status === "loading") {
     return (
       <div className="flex h-full flex-col items-center justify-center gap-4">

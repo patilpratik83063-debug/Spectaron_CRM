@@ -239,12 +239,12 @@ export function Logo({ size = 32, className, light }: { size?: number; className
   return (
     <picture>
       {!light && <source srcSet="/logo.webp" type="image/webp" />}
-      <img src={light ? "/logo-light.png" : "/logo.png"} width={size} height={size} alt="Vistaleads.ai" className={cn("shrink-0 select-none object-contain", className)} style={{ width: size, height: size }} draggable={false} />
+      <img src={light ? "/logo-light.png" : "/logo.png"} width={size} height={size} alt="Vistaleads.in" className={cn("shrink-0 select-none object-contain", className)} style={{ width: size, height: size }} draggable={false} />
     </picture>
   );
 }
 
-/** Full Vistaleads lockup (logo artwork) + ".ai". `size` = height of the artwork in px. */
+/** Full Vistaleads lockup (logo artwork) + ".in". `size` = height of the artwork in px. */
 export function Wordmark({ size = 30, sub, light }: { size?: number; sub?: ReactNode; light?: boolean }) {
   const width = Math.round(size * (1285 / 253));
   return (
@@ -254,7 +254,7 @@ export function Wordmark({ size = 30, sub, light }: { size?: number; sub?: React
           {!light && <source srcSet="/logo-wordmark.webp" type="image/webp" />}
           <img src={light ? "/logo-wordmark-light.png" : "/logo-wordmark.png"} alt="Vistaleads" width={width} height={size} style={{ height: size, width }} className="shrink-0 select-none" draggable={false} />
         </picture>
-        <span className={cn("ml-0.5 font-bold tracking-tight", light ? "text-accent-300" : "text-accent-500")} style={{ fontSize: Math.round(size * 0.5), lineHeight: 1, marginBottom: Math.round(size * 0.13) }}>.ai</span>
+        <span className={cn("ml-0.5 font-bold tracking-tight", light ? "text-accent-300" : "text-accent-500")} style={{ fontSize: Math.round(size * 0.5), lineHeight: 1, marginBottom: Math.round(size * 0.13) }}>.in</span>
       </span>
       {sub && <span className={cn("mt-1.5 block truncate pl-[2px] text-[11px] font-medium", light ? "text-white/60" : "text-slate-500")}>{sub}</span>}
     </span>

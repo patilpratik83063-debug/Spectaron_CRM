@@ -39,7 +39,7 @@ export function ReceptionistPage() {
     <div className="mx-auto max-w-6xl space-y-4">
       <PageHeader
         title={<span className="flex items-center gap-2"><Bot className="h-5 w-5 text-violet-600" />AI Receptionist</span>}
-        description="Answers your missed, busy and after-hours calls in Marathi, Hindi or English, qualifies the caller and puts the lead in the CRM."
+        description="Answers your missed, busy and after-hours calls, qualifies the caller and puts the lead in the CRM."
         actions={<Toggle checked={org.receptionist_enabled} onChange={async (v) => { await app.updateOrg({ receptionist_enabled: v }); toast(v ? "AI Receptionist turned on" : "AI Receptionist paused"); }} label={org.receptionist_enabled ? "On" : "Off"} />}
       />
 
@@ -90,7 +90,7 @@ export function ReceptionistPage() {
       <Card>
         <CardHeader title="How the AI greets callers" description="Built from your business name and knowledge base" />
         <div className="space-y-2 p-5 text-sm">
-          <p className="rounded-lg bg-violet-50 p-3 text-violet-950">🤖 “नमस्कार, {org.name} मध्ये आपले स्वागत आहे. मालक सध्या दुसऱ्या कॉलवर आहेत. मी आपली कशी मदत करू शकते?”</p>
+          <p className="rounded-lg bg-violet-50 p-3 text-violet-950">🤖 “Hello, thank you for calling {org.name}. The owner is on another call right now. How can I help you?”</p>
           <p className="text-xs text-slate-500">
             It asks for the caller's need, name, budget and preferred call-back time, and answers simple questions from the {data.knowledge_base.length} entries in your <Link to="/knowledge" className="font-medium text-brand-700 hover:underline">knowledge base</Link>. For anything else it promises a call-back. Hot leads create a call-back task for the owner, due within 15 minutes.
           </p>

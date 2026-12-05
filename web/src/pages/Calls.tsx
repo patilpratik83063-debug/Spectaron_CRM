@@ -144,7 +144,7 @@ function TranscriptSearch() {
       <form onSubmit={(e) => { e.preventDefault(); run(); }} className="mb-3 flex gap-2">
         <div className="relative flex-1">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search what customers said: “गोवा”, “refund”, “discount”, “Shirdi”…" className="pl-9" />
+          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search what customers said: refund, discount, Goa, quotation…" className="pl-9" />
         </div>
         <Button type="submit" loading={busy} disabled={q.trim().length < 2}>Search</Button>
       </form>

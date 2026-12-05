@@ -40,9 +40,9 @@ export function SettingsPage() {
           <div className="grid gap-4 p-5 sm:grid-cols-2">
             <Field label="Business name"><Input value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></Field>
             <Field label="Industry"><Input value={f.industry} onChange={(e) => setF({ ...f, industry: e.target.value })} /></Field>
-            <Field label="Main call language" hint="A hint for speech-to-text. Mixed Hinglish and Marathi-English calls are handled automatically.">
+            <Field label="Main call language" hint="Helps speech-to-text. Mixed-language calls are handled automatically.">
               <Select value={f.language} onChange={(e) => setF({ ...f, language: e.target.value as LanguageCode })}>
-                <option value="mr">मराठी (Marathi)</option><option value="hi">हिंदी (Hindi)</option><option value="en">English</option><option value="hinglish">Hinglish</option>
+                <option value="mr">Marathi</option><option value="hi">Hindi</option><option value="en">English</option><option value="hinglish">Hinglish</option>
               </Select>
             </Field>
             <Field label="Timezone"><Input value={org.timezone} disabled /></Field>
@@ -81,7 +81,7 @@ export function SettingsPage() {
             </Field>
             <div>
               <p className="mb-1.5 text-xs font-medium text-slate-600">Recording notice for customers</p>
-              <p className="rounded-lg bg-slate-50 p-3 text-sm text-slate-700">“Calls with {org.name} may be recorded for quality and to serve you better. / गुणवत्तेसाठी {org.name} चे कॉल रेकॉर्ड केले जाऊ शकतात.”</p>
+              <p className="rounded-lg bg-slate-50 p-3 text-sm text-slate-700">“Calls with {org.name} may be recorded for quality and to serve you better.”</p>
               <p className="mt-1 text-xs text-slate-500">Add this to your website, IVR or first WhatsApp message. Reps accept a consent screen when they install the app.</p>
             </div>
             <div className="flex flex-wrap gap-2">

@@ -1,4 +1,4 @@
-// Vistaleads.ai — billing API (Razorpay). Zero dependencies, Node 20+.
+// Vistaleads.in — billing API (Razorpay). Zero dependencies, Node 20+.
 //
 //   GET  /api/health
 //   GET  /api/billing/config        → public key id + mode + price list
@@ -19,7 +19,7 @@ const PORT = Number(process.env.PORT || 3140);
 const KEY_ID = process.env.RAZORPAY_KEY_ID || "";
 const KEY_SECRET = process.env.RAZORPAY_KEY_SECRET || "";
 const WEBHOOK_SECRET = process.env.RAZORPAY_WEBHOOK_SECRET || "";
-const ALLOWED = (process.env.ALLOWED_ORIGINS || "https://crm.spectraon.com,https://crm.178-16-138-221.sslip.io,http://localhost:5173,http://localhost:4173").split(",").map((s) => s.trim());
+const ALLOWED = (process.env.ALLOWED_ORIGINS || "https://app.vistaleads.in,https://vistaleads.in,https://www.vistaleads.in,http://localhost:5173,http://localhost:4173").split(",").map((s) => s.trim());
 // Razorpay accounts have a per-transaction cap (this account: ₹50,000). Raise via Razorpay support for live mode.
 const MAX_ORDER_INR = Number(process.env.RAZORPAY_MAX_ORDER_INR || 50000);
 const SB_URL = process.env.SUPABASE_URL || "";
@@ -85,7 +85,8 @@ function appendLog(file, obj) {
 
 async function recordInSupabase(receipt) {
   if (!SB_URL || !SB_KEY || !receipt.org_id || !/^[0-9a-f-]{36}$/i.test(receipt.org_id)) return;
-  const h = { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}`, "Content-Type": "application/json", Prefer: "return=minimal,resolution=merge-duplicates" };
+  // Legacy service_role keys are JWTs (sent as Bearer too); new sb_secret_ keys go in the apikey header only.
+  const h = { apikey: SB_KEY, ...(SB_KEY.startsWith("sb_") ? {} : { Authorization: `Bearer ${SB_KEY}` }), "Content-Type": "application/json", Prefer: "return=minimal,resolution=merge-duplicates" };
   const renews = new Date();
   if (receipt.billing === "annual") renews.setFullYear(renews.getFullYear() + 1);
   else renews.setMonth(renews.getMonth() + 1);

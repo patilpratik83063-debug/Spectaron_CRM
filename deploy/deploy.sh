@@ -8,6 +8,12 @@ APP_DIR=/var/www/spectraon-crm
 REL="$(date +%Y%m%d%H%M%S)"
 cd "$(dirname "$0")/../web"
 
+# Production must talk to Supabase (Google sign-in). Refuse to ship a backend-less build.
+if ! grep -qE '^VITE_SUPABASE_ANON_KEY=.+' .env.production 2>/dev/null; then
+  echo "ERROR: web/.env.production has no Supabase anon key. Run: SUPABASE_ACCESS_TOKEN=sbp_... bash scripts/supabase-connect.sh" >&2
+  exit 1
+fi
+
 [ -d node_modules ] || npm ci --no-audit --no-fund
 npm run build
 

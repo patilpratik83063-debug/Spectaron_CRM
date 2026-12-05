@@ -96,7 +96,7 @@ export async function payForPlan(args: {
       order_id: order.order_id,
       amount: order.quote.amount_paise,
       currency: "INR",
-      name: "Vistaleads.ai",
+      name: "Vistaleads.in",
       description: `${order.quote.plan_name} · ${order.quote.seats} seats · ${order.quote.billing === "annual" ? "12 months" : "1 month"}`,
       image: `${window.location.origin}/logo-192.png`,
       prefill: { name: args.prefill.name, email: args.prefill.email ?? undefined, contact: args.prefill.contact },

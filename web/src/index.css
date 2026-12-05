@@ -1,10 +1,8 @@
 @import "@fontsource-variable/inter";
-@import "@fontsource/noto-sans-devanagari/400.css";
-@import "@fontsource/noto-sans-devanagari/600.css";
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Inter Variable", "Noto Sans Devanagari", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 
   /* Brand = Vistaleads navy (from the logo's "V"); accent = the logo's teal-green leaf */
   --color-brand-50: #eef3ff;

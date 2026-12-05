@@ -28,7 +28,7 @@ export const planPrice = (plan: Organization["plan"], billing: "annual" | "month
 
 const FAIR_USE_MIN = 2500;
 const MIN_SEATS = 3;
-const SELLER = { name: "Vistaleads.ai", state: "Maharashtra", address: "Pune, Maharashtra, India", gstin: "GSTIN to be added" };
+const SELLER = { name: "Vistaleads.in", state: "Maharashtra", address: "Pune, Maharashtra, India", gstin: "GSTIN to be added" };
 const GSTIN_RE = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/;
 const STATES = ["Maharashtra", "Gujarat", "Karnataka", "Goa", "Madhya Pradesh", "Delhi", "Uttar Pradesh", "Rajasthan", "Telangana", "Tamil Nadu", "West Bengal", "Other"];
 
@@ -161,7 +161,7 @@ export function BillingPage() {
           <ul className="relative mt-5 flex-1 space-y-2.5">
             {ENTERPRISE_FEATURES.map((f) => <li key={f} className="flex gap-2 text-sm text-white/85"><Check className="mt-0.5 h-4 w-4 shrink-0 text-[#6ee7c8]" />{f}</li>)}
           </ul>
-          <a href={`mailto:sales@vistaleads.ai?subject=${encodeURIComponent(`Enterprise plan for ${org.name}`)}&body=${encodeURIComponent(`Hi Vistaleads team,\n\nWe'd like an Enterprise quote.\nCompany: ${org.name}\nSeats needed: \nBranches/cities: \nContact: ${me.name}, ${me.phone}\n`)}`} className="relative mt-6 inline-flex h-10 items-center justify-center rounded-[10px] bg-white text-sm font-semibold text-slate-900 hover:bg-white/90">Talk to sales</a>
+          <a href={`mailto:sales@vistaleads.in?subject=${encodeURIComponent(`Enterprise plan for ${org.name}`)}&body=${encodeURIComponent(`Hi Vistaleads team,\n\nWe'd like an Enterprise quote.\nCompany: ${org.name}\nSeats needed: \nBranches/cities: \nContact: ${me.name}, ${me.phone}\n`)}`} className="relative mt-6 inline-flex h-10 items-center justify-center rounded-[10px] bg-white text-sm font-semibold text-slate-900 hover:bg-white/90">Talk to sales</a>
         </div>
       </div>
 
@@ -182,7 +182,7 @@ export function BillingPage() {
               pay annually by invoice and bank transfer (NEFT/RTGS) through our sales team.
               <div className="mt-2 flex flex-wrap gap-2">
                 {monthlyQ.total <= maxOrder && <Button size="sm" variant="outline" onClick={() => setBilling("monthly")}>Switch to monthly</Button>}
-                <a href={`mailto:sales@vistaleads.ai?subject=${encodeURIComponent(`Invoice for ${q.plan_name} annual: ${org.name}`)}&body=${encodeURIComponent(`Please send a GST invoice for ${q.plan_name}, ${q.seats} seats, annual (₹${q.total.toLocaleString("en-IN")} incl. GST).
+                <a href={`mailto:sales@vistaleads.in?subject=${encodeURIComponent(`Invoice for ${q.plan_name} annual: ${org.name}`)}&body=${encodeURIComponent(`Please send a GST invoice for ${q.plan_name}, ${q.seats} seats, annual (₹${q.total.toLocaleString("en-IN")} incl. GST).
 GSTIN: ${org.gstin ?? "-"}
 `)}`} className="inline-flex h-8 items-center rounded-[10px] border border-amber-300 bg-white px-3 font-medium">Request invoice</a>
               </div>
@@ -208,7 +208,7 @@ GSTIN: ${org.gstin ?? "-"}
           <div className="rounded-xl border border-slate-200 p-4">
             <p className="font-medium">Setup & onboarding</p>
             <p className="text-sm text-slate-500">{formatInr(4999)} one-time, <b>waived on annual plans</b></p>
-            <p className="mt-2 text-xs text-slate-500">On-site phone setup, knowledge base entry and team training in Marathi or Hindi.</p>
+            <p className="mt-2 text-xs text-slate-500">On-site phone setup, knowledge base entry and team training for your reps.</p>
           </div>
         </div>
       </Card>
@@ -296,7 +296,7 @@ function openInvoice(p: Payment, org: Organization) {
 <div class="head"><div style="display:flex;gap:12px;align-items:center"><img src="${location.origin}/logo-wordmark.png" style="height:40px"><div><h1>Tax Invoice</h1><div class="muted">${esc(p.invoice_number)} · ${new Date(p.created_at).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })}</div></div></div><button onclick="print()" style="padding:8px 16px;border-radius:8px;border:1px solid #bfd0fb;background:#eef3ff;cursor:pointer">Print / Save PDF</button></div>
 <div class="grid"><div><b>From</b><br>${SELLER.name}<br><span class="muted">${SELLER.address}<br>${SELLER.gstin}</span></div><div><b>Billed to</b><br>${esc(org.billing_name || org.name)}<br><span class="muted">${esc(org.billing_address) || ""}${org.billing_address ? "<br>" : ""}${org.gstin ? "GSTIN: " + esc(org.gstin) : "GSTIN: not provided"}<br>Place of supply: ${esc(org.billing_state || "Maharashtra")}</span></div></div>
 <table><thead><tr><th>Description</th><th>SAC</th><th class="r">Qty</th><th class="r">Amount</th></tr></thead><tbody>
-<tr><td>Vistaleads.ai: ${esc(p.plan[0]!.toUpperCase() + p.plan.slice(1))} plan (${p.billing === "annual" ? "12 months" : "1 month"})</td><td>998315</td><td class="r">${p.seats} seats</td><td class="r">${inr(sub)}</td></tr>
+<tr><td>Vistaleads.in: ${esc(p.plan[0]!.toUpperCase() + p.plan.slice(1))} plan (${p.billing === "annual" ? "12 months" : "1 month"})</td><td>998315</td><td class="r">${p.seats} seats</td><td class="r">${inr(sub)}</td></tr>
 ${intra ? `<tr><td colspan="3" class="r muted">CGST 9%</td><td class="r">${inr(gst / 2)}</td></tr><tr><td colspan="3" class="r muted">SGST 9%</td><td class="r">${inr(gst / 2)}</td></tr>` : `<tr><td colspan="3" class="r muted">IGST 18%</td><td class="r">${inr(gst)}</td></tr>`}
 <tr class="tot"><td colspan="3" class="r">Total paid</td><td class="r">${inr(total)}</td></tr></tbody></table>
 <p class="muted" style="margin-top:24px">Paid via Razorpay (${esc(p.method || "online")}) · Payment ID ${esc(p.razorpay_payment_id)} · Order ${esc(p.razorpay_order_id)}</p>

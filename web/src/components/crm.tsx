@@ -24,7 +24,7 @@ export function SentimentBadge({ s }: { s: Sentiment | null | undefined }) {
   return <Badge tone={s === "positive" ? "green" : s === "negative" ? "red" : "slate"}>{s[0]!.toUpperCase() + s.slice(1)}</Badge>;
 }
 
-const LANG: Record<LanguageCode, string> = { mr: "मराठी", hi: "हिंदी", en: "English", hinglish: "Hinglish" };
+const LANG: Record<LanguageCode, string> = { mr: "Marathi", hi: "Hindi", en: "English", hinglish: "Mixed" };
 export function LanguageBadge({ l }: { l: LanguageCode }) {
   return <Badge tone="violet">{LANG[l]}</Badge>;
 }

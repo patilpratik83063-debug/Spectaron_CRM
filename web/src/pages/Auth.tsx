@@ -16,7 +16,7 @@ function Brand() {
 function Pitch() {
   const points = [
     { icon: Mic, text: "Reps call from their own Android phones. The built-in recorder captures every call." },
-    { icon: Sparkles, text: "AI fills need, budget, next step, follow-up and temperature in Marathi, Hindi and English." },
+    { icon: Sparkles, text: "AI fills need, budget, next step, follow-up and lead temperature automatically." },
     { icon: MessageCircle, text: "A ready-to-send WhatsApp reply after every call. One tap." },
     { icon: BarChart3, text: "Owners see every rep's calls, hot leads and an 8 pm digest." },
   ];
@@ -43,7 +43,7 @@ function Pitch() {
           </div>
           <div className="mt-3 rounded-xl bg-[#0b3b33]/80 px-3 py-2 text-[12px] leading-snug text-emerald-50">
             <span className="mb-0.5 flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wide text-emerald-300"><MessageCircle className="h-3 w-3" />Suggested WhatsApp reply</span>
-            नमस्कार कोमल जी, गोवा ३ रात्री / ४ दिवस फॅमिली पॅकेज, कलंगुट बीचजवळ हॉटेल… 🙏
+            Hi Komal, sharing the Goa 3N/4D family package with a beach-side hotel in Calangute. Photos and final price coming up!
           </div>
         </div>
         <ul className="mt-8 grid grid-cols-2 gap-x-6 gap-y-4">
@@ -100,7 +100,7 @@ function DemoLogin({ onPick }: { onPick: (id: string) => void }) {
   return (
     <div>
       <h2 className="text-[28px] font-semibold tracking-tight">Explore the live demo</h2>
-      <p className="mt-1 text-sm text-slate-500">A Pune travel agency with 2 branches, 4 reps and 2 weeks of Marathi, Hindi and Hinglish calls.</p>
+      <p className="mt-1 text-sm text-slate-500">A Pune travel agency with 2 branches, 4 reps and 2 weeks of calls.</p>
       <div className="mt-6 space-y-2">
         {people.map((p) => (
           <button key={p.id} onClick={() => onPick(p.id)} className="group flex w-full items-center gap-3 rounded-2xl border border-slate-200 bg-white p-3.5 text-left shadow-[0_1px_2px_rgba(16,24,40,0.04)] transition-all hover:-translate-y-px hover:border-brand-300 hover:shadow-pop cursor-pointer">
@@ -153,7 +153,7 @@ function GoogleAuth() {
   };
   return (
     <div>
-      <h2 className="text-[28px] font-semibold tracking-tight">Welcome to Vistaleads.ai</h2>
+      <h2 className="text-[28px] font-semibold tracking-tight">Welcome to Vistaleads.in</h2>
       <p className="mt-1 text-sm text-slate-500">Sign in or create your workspace with your Google account. New teams get a 14-day free trial, no card needed.</p>
       <Button variant="outline" className="mt-8 h-12 w-full text-[15px] shadow-card" onClick={google} loading={busy}>
         {!busy && <GoogleIcon />}Continue with Google

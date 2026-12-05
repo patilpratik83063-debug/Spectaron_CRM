@@ -376,7 +376,7 @@ function GettingStarted() {
     <Card className="mb-4 overflow-hidden">
       <div className="flex flex-col gap-3 border-b border-slate-100 p-5 sm:flex-row sm:items-center">
         <div className="flex-1">
-          <p className="text-base font-semibold tracking-tight">Get Vistaleads.ai ready for your team</p>
+          <p className="text-base font-semibold tracking-tight">Get Vistaleads.in ready for your team</p>
           <p className="text-sm text-slate-500">{doneCount} of {steps.length} done. Most teams finish in under 30 minutes.</p>
         </div>
         <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100 sm:w-56"><div className="bg-brand-gradient h-full rounded-full transition-all" style={{ width: `${Math.max(4, (doneCount / steps.length) * 100)}%` }} /></div>

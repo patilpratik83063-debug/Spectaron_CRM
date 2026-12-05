@@ -1,4 +1,4 @@
--- Spectraon CRM — Row Level Security, RPCs and guard triggers.
+-- Vistaleads.ai — Row Level Security, RPCs and guard triggers.
 -- Rule: a user only sees rows of orgs they are an active member of.
 -- Reps additionally only see leads assigned to them (and those leads' calls/tasks/timeline).
 -- The AI worker and Razorpay webhook use the service_role key, which bypasses RLS.

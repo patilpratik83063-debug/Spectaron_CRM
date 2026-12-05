@@ -1,0 +1,9 @@
+{
+  "name": "spectraon-crm-api",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node --env-file=.env index.mjs"
+  }
+}

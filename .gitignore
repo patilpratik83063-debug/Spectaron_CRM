@@ -3,3 +3,7 @@ dist
 .env
 .env.local
 .tmp
+rzp-key*.csv
+*.csv.key
+server/.env
+server/data/

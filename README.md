@@ -1,4 +1,4 @@
-# Spectraon CRM: web app (MVP)
+# Vistaleads.ai: web app (MVP)
 
 "Your team keeps calling. The CRM fills itself." This is the web CRM from `AI Sales CRM – MVP PRD.md`.
 

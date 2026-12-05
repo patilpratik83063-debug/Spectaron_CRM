@@ -1,22 +1,26 @@
-import { useEffect, useState } from "react";
+import { lazy, useEffect, useState } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { AppProvider, useApp } from "@/store/app";
 import { Toaster } from "@/components/ui/toast";
 import { AppShell } from "@/components/layout/AppShell";
-import { LoginPage, OnboardingPage } from "@/pages/Auth";
-import { DashboardPage } from "@/pages/Dashboard";
-import { LeadsPage } from "@/pages/Leads";
-import { LeadDetailPage } from "@/pages/LeadDetail";
-import { PipelinePage } from "@/pages/Pipeline";
-import { CallsPage } from "@/pages/Calls";
-import { TasksPage } from "@/pages/Tasks";
-import { KnowledgePage } from "@/pages/Knowledge";
-import { TeamPage } from "@/pages/Team";
-import { DigestPage } from "@/pages/Digest";
-import { SettingsPage } from "@/pages/Settings";
-import { BillingPage } from "@/pages/Billing";
-import { ReceptionistPage } from "@/pages/Receptionist";
-import { AdminPage } from "@/pages/Admin";
+import { LoginPage, OnboardingPage, ResetPasswordPage } from "@/pages/Auth";
+import { Logo } from "@/components/ui";
+
+const page = <T extends string>(loader: () => Promise<Record<T, React.ComponentType>>, name: T) =>
+  lazy(() => loader().then((m) => ({ default: m[name] })));
+const DashboardPage = page(() => import("@/pages/Dashboard"), "DashboardPage");
+const LeadsPage = page(() => import("@/pages/Leads"), "LeadsPage");
+const LeadDetailPage = page(() => import("@/pages/LeadDetail"), "LeadDetailPage");
+const PipelinePage = page(() => import("@/pages/Pipeline"), "PipelinePage");
+const CallsPage = page(() => import("@/pages/Calls"), "CallsPage");
+const TasksPage = page(() => import("@/pages/Tasks"), "TasksPage");
+const KnowledgePage = page(() => import("@/pages/Knowledge"), "KnowledgePage");
+const TeamPage = page(() => import("@/pages/Team"), "TeamPage");
+const DigestPage = page(() => import("@/pages/Digest"), "DigestPage");
+const SettingsPage = page(() => import("@/pages/Settings"), "SettingsPage");
+const BillingPage = page(() => import("@/pages/Billing"), "BillingPage");
+const ReceptionistPage = page(() => import("@/pages/Receptionist"), "ReceptionistPage");
+const AdminPage = page(() => import("@/pages/Admin"), "AdminPage");
 
 function useHash() {
   const [hash, setHash] = useState(window.location.hash);
@@ -33,10 +37,12 @@ function Gate() {
   const hash = useHash();
   const joinLink = window.location.pathname === "/join";
 
+  if (!isDemo && window.location.pathname === "/reset-password" && status !== "loading") return <ResetPasswordPage />;
   if (status === "loading") {
     return (
-      <div className="flex h-full items-center justify-center">
-        <div className="h-6 w-6 animate-spin rounded-full border-2 border-brand-600 border-t-transparent" />
+      <div className="flex h-full flex-col items-center justify-center gap-4">
+        <Logo size={56} className="animate-pulse" />
+        <p className="text-xs text-slate-500">Preparing your workspace…</p>
       </div>
     );
   }

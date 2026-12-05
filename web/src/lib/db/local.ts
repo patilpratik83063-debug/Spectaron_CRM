@@ -3,7 +3,7 @@ import { addDays, nowIso, uid } from "../utils";
 import type { CreateOrgArgs, Filter, JoinOrgArgs, Repo, RpcResult } from "./repo";
 import { buildSeed } from "../seed";
 
-const STORAGE_KEY = "spectraon-demo-db-v1";
+const STORAGE_KEY = "vistaleads-demo-db-v1";
 
 type DB = { [K in TableName]: TableMap[K][] };
 
@@ -24,6 +24,8 @@ function emptyDb(): DB {
     subscriptions: [],
     invites: [],
     audit_log: [],
+    teams: [],
+    payments: [],
   };
 }
 
@@ -40,21 +42,24 @@ const clone = <T,>(v: T): T => structuredClone(v);
 /** Demo backend: whole DB in localStorage. Simulates a little latency. */
 export class LocalRepo implements Repo {
   readonly mode = "demo" as const;
-  private db: DB;
+  private _db: DB | null = null;
   private saveTimer: number | undefined;
 
-  constructor() {
+  /** Seed lazily: the login screen paints instantly; demo data is built on first DB access. */
+  private get db(): DB {
+    if (this._db) return this._db;
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
       try {
-        this.db = { ...emptyDb(), ...JSON.parse(raw) };
-        return;
+        this._db = { ...emptyDb(), ...JSON.parse(raw) };
+        return this._db!;
       } catch {
         /* fall through and reseed */
       }
     }
-    this.db = { ...emptyDb(), ...buildSeed() };
+    this._db = { ...emptyDb(), ...buildSeed() };
     this.persist();
+    return this._db!;
   }
 
   static reset() {

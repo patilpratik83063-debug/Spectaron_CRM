@@ -34,6 +34,20 @@ export function LeadsPage() {
   };
   const activeFilters = Object.values(f).filter(Boolean).length;
 
+  const segments = useMemo((): { label: string; count: number; params: Record<string, string>; dot: string; match: () => boolean }[] => {
+    const t0 = startOfDay();
+    const t1 = endOfDay();
+    const only = (k: string, v: string) => () => activeFilters === 1 && params.get(k) === v;
+    return [
+      { label: "All leads", count: leads.length, params: {}, dot: "bg-slate-400", match: () => activeFilters === 0 },
+      { label: "Hot", count: leads.filter((l) => l.temperature === "hot").length, params: { temp: "hot" }, dot: "bg-rose-500", match: only("temp", "hot") },
+      { label: "Overdue", count: leads.filter((l) => l.next_follow_up_at && new Date(l.next_follow_up_at) < t0).length, params: { due: "overdue" }, dot: "bg-amber-500", match: only("due", "overdue") },
+      { label: "Due today", count: leads.filter((l) => l.next_follow_up_at && new Date(l.next_follow_up_at) >= t0 && new Date(l.next_follow_up_at) <= t1).length, params: { due: "today" }, dot: "bg-sky-500", match: only("due", "today") },
+      { label: "New", count: leads.filter((l) => l.stage === (org?.pipeline_stages[0] ?? "New")).length, params: { stage: org?.pipeline_stages[0] ?? "New" }, dot: "bg-fuchsia-500", match: only("stage", org?.pipeline_stages[0] ?? "New") },
+      ...(can.seeAllLeads ? [{ label: "Unassigned", count: leads.filter((l) => !l.owner_member_id).length, params: { rep: "none" }, dot: "bg-slate-300", match: only("rep", "none") }] : []),
+    ];
+  }, [leads, params, activeFilters, org, can.seeAllLeads]);
+
   const filtered = useMemo(() => {
     const t0 = startOfDay();
     const t1 = endOfDay();
@@ -97,6 +111,17 @@ export function LeadsPage() {
           </>
         }
       />
+
+      <div className="mb-3 flex gap-2 overflow-x-auto pb-1 scrollbar-thin">
+        {segments.map((sg) => {
+          const on = sg.match();
+          return (
+            <button key={sg.label} onClick={() => setParams(on ? {} : sg.params, { replace: true })} className={cn("flex shrink-0 items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-medium transition-all cursor-pointer", on ? "border-brand-300 bg-brand-50 text-brand-800 shadow-sm" : "border-slate-200 bg-white text-slate-600 hover:border-slate-300")}>
+              <span className={cn("h-1.5 w-1.5 rounded-full", sg.dot)} />{sg.label}<span className={cn("rounded-full px-1.5 text-[10px] tabular-nums", on ? "bg-brand-100" : "bg-slate-100")}>{sg.count}</span>
+            </button>
+          );
+        })}
+      </div>
 
       <Card className="mb-3 p-3">
         <div className="flex flex-col gap-2 lg:flex-row lg:items-center">
@@ -201,9 +226,12 @@ export function LeadsPage() {
                       <tr key={l.id} className={cn("group hover:bg-slate-50/70", selected.has(l.id) && "bg-brand-50/40")}>
                         <td className="px-4 py-2.5"><input type="checkbox" checked={selected.has(l.id)} onChange={() => toggle(l.id)} className="accent-brand-700" /></td>
                         <td className="px-2 py-2.5">
-                          <Link to={`/leads/${l.id}`} className="block">
-                            <span className="font-medium text-slate-900 group-hover:text-brand-700">{l.name}</span>
-                            <span className="block text-xs text-slate-500">{formatPhone(l.phone)}{l.city && ` · ${l.city}`}</span>
+                          <Link to={`/leads/${l.id}`} className="flex items-center gap-3">
+                            <Avatar name={l.name} />
+                            <span className="min-w-0">
+                              <span className="block font-semibold text-slate-900 group-hover:text-brand-700">{l.name}</span>
+                              <span className="block whitespace-nowrap text-xs text-slate-500">{formatPhone(l.phone)}{l.city && ` · ${l.city}`}</span>
+                            </span>
                           </Link>
                         </td>
                         <td className="px-3 py-2.5"><StageBadge stage={l.stage} /></td>
@@ -279,7 +307,7 @@ function ImportDialog({ onClose }: { onClose: () => void }) {
         <div className="flex flex-wrap gap-2">
           <input ref={fileRef} type="file" accept=".csv,text/csv" className="hidden" onChange={(e) => e.target.files?.[0] && onFile(e.target.files[0])} />
           <Button variant="outline" size="sm" onClick={() => fileRef.current?.click()}><Upload className="h-3.5 w-3.5" />Choose file</Button>
-          <Button variant="ghost" size="sm" onClick={() => downloadFile("spectraon-leads-sample.csv", SAMPLE_CSV)}><FileDown className="h-3.5 w-3.5" />Download sample</Button>
+          <Button variant="ghost" size="sm" onClick={() => downloadFile("vistaleads-leads-sample.csv", SAMPLE_CSV)}><FileDown className="h-3.5 w-3.5" />Download sample</Button>
           <Button variant="ghost" size="sm" onClick={() => { setText(SAMPLE_CSV); setFileName("sample.csv"); }}>Use sample data</Button>
         </div>
         <Textarea value={text} onChange={(e) => setText(e.target.value)} placeholder="…or paste CSV here" className="min-h-[140px] font-mono text-xs" />

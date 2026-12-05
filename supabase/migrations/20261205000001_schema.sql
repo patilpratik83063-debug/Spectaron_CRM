@@ -1,4 +1,4 @@
--- Spectraon CRM — core schema (PRD "Data model")
+-- Vistaleads.ai — core schema (PRD "Data model")
 -- Every table carries org_id; RLS (next migration) limits rows to members of that org.
 
 create extension if not exists pgcrypto;

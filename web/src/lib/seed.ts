@@ -98,6 +98,16 @@ export function buildSeed() {
   ];
   const reps = members.filter((m) => m.role === "rep");
 
+  // Branches (enterprise feature): Pune HQ and Nashik
+  const teamPune = id();
+  const teamNashik = id();
+  const teams = [
+    { id: teamPune, org_id: org.id, name: "Pune HQ", city: "Pune", manager_member_id: DEMO_MEMBER_IDS.manager, created_at: org.created_at },
+    { id: teamNashik, org_id: org.id, name: "Nashik branch", city: "Nashik", manager_member_id: null, created_at: org.created_at },
+  ];
+  members[1]!.team_id = teamPune;
+  reps.forEach((r, i) => (r.team_id = i < 2 ? teamPune : teamNashik));
+
   // ---------- Leads ----------
   const leads: Lead[] = [];
   const leadScenario = new Map<string, number>();
@@ -352,5 +362,7 @@ export function buildSeed() {
     subscriptions,
     invites,
     audit_log: audit,
+    teams,
+    payments: [],
   };
 }

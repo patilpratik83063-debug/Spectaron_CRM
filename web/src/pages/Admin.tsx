@@ -3,7 +3,7 @@ import { ShieldCheck, AlertTriangle } from "lucide-react";
 import { useApp, type AdminSnapshot } from "@/store/app";
 import { Badge, Card, CardHeader, EmptyState, PageHeader, Stat } from "@/components/ui";
 import { currentPeriod, formatDate, formatInr, formatNumber } from "@/lib/utils";
-import { PLANS } from "./Billing";
+import { planPrice } from "./Billing";
 
 /** Internal admin panel (F4): tenants, usage, cost per tenant, failed jobs. */
 export function AdminPage() {
@@ -23,7 +23,7 @@ export function AdminPage() {
       const cost = usage.reduce((s, u) => s + u.cost_inr, 0);
       const sub = snap.subscriptions.find((s) => s.org_id === o.id);
       const members = snap.members.filter((m) => m.org_id === o.id && m.active).length;
-      const perSeat = o.plan === "trial" ? 0 : sub?.billing === "monthly" ? PLANS[o.plan].monthly : PLANS[o.plan].annual;
+      const perSeat = planPrice(o.plan, sub?.billing);
       const revenue = perSeat * o.seats + (o.receptionist_enabled && o.plan !== "trial" ? 2999 : 0);
       const gateway = revenue * 0.02;
       const totalCost = cost + gateway;
@@ -31,7 +31,7 @@ export function AdminPage() {
     }).sort((a, b) => b.revenue - a.revenue);
   }, [snap, period]);
 
-  if (!can.platformAdmin) return <EmptyState title="Not authorised" description="This page is for Spectraon staff only." />;
+  if (!can.platformAdmin) return <EmptyState title="Not authorised" description="This page is for Vistaleads staff only." />;
   if (!snap) return <p className="text-sm text-slate-500">Loading…</p>;
 
   const mrr = rows.reduce((s, r) => s + r.revenue, 0);

@@ -86,10 +86,10 @@ export function DigestPage() {
       <PageHeader title="Owner's daily digest" description={`Sent every day at ${hour > 12 ? hour - 12 : hour} ${hour >= 12 ? "pm" : "am"} by push notification and email`} actions={<Input type="date" value={day} onChange={(e) => setDay(e.target.value)} className="h-8 w-40 text-xs" />} />
       <div className="grid gap-6 lg:grid-cols-[380px_1fr]">
         <div className="mx-auto w-full max-w-[380px]">
-          <div className="rounded-[2.2rem] border-[10px] border-slate-900 bg-slate-900 shadow-xl">
+          <div className="rounded-[2.4rem] border-[10px] border-[#06123a] bg-[#06123a] shadow-pop">
             <div className="flex items-center gap-2 rounded-t-[1.5rem] bg-[#075e54] px-4 py-3 text-white">
-              <img src="/favicon.svg" className="h-8 w-8 rounded-full bg-white p-0.5" alt="" />
-              <div className="leading-tight"><p className="text-sm font-medium">Spectraon</p><p className="text-[11px] text-emerald-100">Daily digest</p></div>
+              <img src="/logo.webp" className="h-8 w-8 rounded-full bg-white p-1" alt="" />
+              <div className="leading-tight"><p className="text-sm font-medium">Vistaleads</p><p className="text-[11px] text-emerald-100">Daily digest</p></div>
             </div>
             <div className="h-[560px] overflow-y-auto rounded-b-[1.5rem] bg-[#ece5dd] p-3">
               <div className="ml-auto max-w-[92%] rounded-lg rounded-tr-none bg-white p-3 text-[13px] leading-snug text-slate-800 shadow-sm">

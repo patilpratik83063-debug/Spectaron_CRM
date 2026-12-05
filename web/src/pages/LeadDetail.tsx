@@ -221,7 +221,11 @@ function CallCard({ call, lead }: { call: Call; lead: Lead }) {
   const app = useApp();
   const ins = app.insightByCall.get(call.id);
   const rep = call.member_id ? app.memberById.get(call.member_id) : null;
-  const [open, setOpen] = useState(true);
+  const isLatest = useMemo(() => {
+    const latest = app.data.calls.filter((c) => c.lead_id === call.lead_id && c.status === "done").sort((a, b) => b.started_at.localeCompare(a.started_at))[0];
+    return latest?.id === call.id;
+  }, [app.data.calls, call.lead_id, call.id]);
+  const [open, setOpen] = useState(isLatest);
   const [transcript, setTranscript] = useState<Transcript | null | undefined>(undefined);
   const [showTranscript, setShowTranscript] = useState(false);
   const editedFields = new Set(app.data.field_edits.filter((e) => e.call_id === call.id).map((e) => e.field));
@@ -251,6 +255,7 @@ function CallCard({ call, lead }: { call: Call; lead: Lead }) {
         </div>
       </button>
 
+      {ins && !open && <p className="line-clamp-1 border-t border-slate-100 px-4 py-2 text-xs text-slate-500">{ins.summary}</p>}
       {call.status === "failed" && (
         <div className="flex items-center justify-between gap-3 border-t border-red-100 bg-red-50 px-4 py-2 text-xs text-red-700">
           <span>AI processing failed: {call.error}</span>

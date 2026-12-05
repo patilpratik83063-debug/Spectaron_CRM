@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { isDemo, repo, LocalRepo, SupabaseRepo } from "@/lib/db";
+import { isDemo, repo, LocalRepo, SupabaseRepo, supabaseConfigured, exitDemo } from "@/lib/db";
 import type { CreateOrgArgs, JoinOrgArgs } from "@/lib/db/repo";
 import type {
   Activity,
@@ -16,15 +16,37 @@ import type {
   TableMap,
   TableName,
   Task,
+  Team,
   Transcript,
 } from "@/lib/types";
+
+export interface PaymentReceipt {
+  ok: true;
+  mode: "test" | "live";
+  order_id: string;
+  payment_id: string;
+  invoice_number: string;
+  status: string;
+  method: string | null;
+  paid_at: string;
+  plan: "starter" | "growth";
+  plan_name: string;
+  billing: "annual" | "monthly";
+  seats: number;
+  per_seat: number;
+  months: number;
+  subtotal: number;
+  gst: number;
+  total: number;
+  amount_paise: number;
+}
 import { COST, estimateTokens, runScenario, SCENARIOS } from "@/lib/ai-sim";
 import { currentPeriod, downloadFile, last10, normalizePhone, nowIso, randomCode } from "@/lib/utils";
 import { leadsToCsv, type ImportRow } from "@/lib/csv";
 import { DEMO_ORG_ID } from "@/lib/seed";
 import { toast } from "@/components/ui/toast";
 
-const DEMO_SESSION_KEY = "spectraon-demo-session";
+const DEMO_SESSION_KEY = "vistaleads-demo-session";
 
 type OrgTable = Exclude<TableName, "organizations" | "transcripts">;
 export type OrgData = { [K in OrgTable]: TableMap[K][] };
@@ -43,6 +65,8 @@ const ORG_TABLES: OrgTable[] = [
   "subscriptions",
   "invites",
   "audit_log",
+  "teams",
+  "payments",
 ];
 
 const emptyData = (): OrgData =>
@@ -128,6 +152,10 @@ function useAppState() {
   );
 
   const signOut = useCallback(async () => {
+    if (isDemo && supabaseConfigured) {
+      localStorage.removeItem(DEMO_SESSION_KEY);
+      return exitDemo();
+    }
     if (isDemo) localStorage.removeItem(DEMO_SESSION_KEY);
     else await (repo as SupabaseRepo).client.auth.signOut();
     setOrg(null);
@@ -639,6 +667,8 @@ function useAppState() {
 
   const changePlan = useCallback(
     async (plan: Exclude<Plan, "trial">, billing: "annual" | "monthly", seats: number) => {
+      // With Supabase, the billing API (service role) has already updated plan/seats; just reload.
+      if (!isDemo) return reload();
       const sub = data.subscriptions[0];
       const renews = new Date();
       if (billing === "annual") renews.setFullYear(renews.getFullYear() + 1);
@@ -648,7 +678,35 @@ function useAppState() {
       else await insert("subscriptions", [patch]);
       await updateOrg({ plan, seats });
     },
-    [data.subscriptions, update, insert, updateOrg],
+    [data.subscriptions, update, insert, updateOrg, reload],
+  );
+
+  /** After /api/billing/verify succeeds: record the payment (demo) and activate the plan. */
+  const recordPayment = useCallback(
+    async (r: PaymentReceipt) => {
+      if (isDemo) {
+        await insert("payments", [{ razorpay_order_id: r.order_id, razorpay_payment_id: r.payment_id, amount_paise: r.amount_paise, currency: "INR", plan: r.plan, billing: r.billing, seats: r.seats, status: r.status, method: r.method, invoice_number: r.invoice_number }]);
+      }
+      await changePlan(r.plan, r.billing, r.seats);
+    },
+    [insert, changePlan],
+  );
+
+  // ---------------- teams / branches ----------------
+  const saveTeam = useCallback(
+    async (t: Partial<Team> & { name: string }) => {
+      if (t.id) return update("teams", t.id, t);
+      const [row] = await insert("teams", [t]);
+      return row!;
+    },
+    [insert, update],
+  );
+  const deleteTeam = useCallback(
+    async (id: string) => {
+      for (const m of data.members.filter((m) => m.team_id === id)) await update("members", m.id, { team_id: null });
+      await remove("teams", id);
+    },
+    [data.members, update, remove],
   );
 
   const exportAllData = useCallback(async () => {
@@ -728,6 +786,9 @@ function useAppState() {
     updateOrg,
     saveStages,
     changePlan,
+    recordPayment,
+    saveTeam,
+    deleteTeam,
     exportAllData,
     loadAdmin,
     resetDemo,

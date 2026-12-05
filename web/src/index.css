@@ -1,18 +1,38 @@
+@import "@fontsource-variable/inter";
+@import "@fontsource/noto-sans-devanagari/400.css";
+@import "@fontsource/noto-sans-devanagari/600.css";
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Devanagari", sans-serif;
+  --font-sans: "Inter Variable", "Noto Sans Devanagari", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 
-  --color-brand-50: #effcf9;
-  --color-brand-100: #c9f5ec;
-  --color-brand-200: #94eadb;
-  --color-brand-300: #57d7c4;
-  --color-brand-400: #29bcab;
-  --color-brand-500: #13a091;
-  --color-brand-600: #0d8177;
-  --color-brand-700: #0f766e;
-  --color-brand-800: #115e59;
-  --color-brand-900: #134e4a;
+  /* Brand = Vistaleads navy (from the logo's "V"); accent = the logo's teal-green leaf */
+  --color-brand-50: #eef3ff;
+  --color-brand-100: #dbe6fe;
+  --color-brand-200: #bfd0fb;
+  --color-brand-300: #93b0f6;
+  --color-brand-400: #5f86ec;
+  --color-brand-500: #3a63dc;
+  --color-brand-600: #1f47c2;
+  --color-brand-700: #17389e;
+  --color-brand-800: #112c7c;
+  --color-brand-900: #0b2163;
+  --color-brand-950: #011d56;
+
+  --color-accent-50: #ecfdf7;
+  --color-accent-100: #d1fae9;
+  --color-accent-200: #a6f3d5;
+  --color-accent-300: #6ee7c8;
+  --color-accent-400: #34d3a9;
+  --color-accent-500: #00ba95;
+  --color-accent-600: #00967a;
+  --color-accent-700: #047863;
+
+  --color-ink: #0b1533;
+  --color-canvas: #f6f7fb;
+
+  --shadow-card: 0 1px 2px rgba(16, 24, 40, 0.04), 0 1px 3px rgba(16, 24, 40, 0.04);
+  --shadow-pop: 0 12px 32px -8px rgba(1, 29, 86, 0.18), 0 4px 10px -4px rgba(1, 29, 86, 0.08);
 }
 
 html,
@@ -22,12 +42,35 @@ body,
 }
 
 body {
-  @apply bg-slate-50 text-slate-900 antialiased;
-  font-feature-settings: "cv11", "ss01";
+  @apply bg-canvas text-ink antialiased;
+  font-feature-settings: "cv11", "ss01", "ss03";
+  -webkit-tap-highlight-color: transparent;
+}
+
+::selection {
+  background: var(--color-brand-200);
+}
+
+/* The logo gradient: navy → blue → teal → green */
+.bg-brand-gradient {
+  background-image: linear-gradient(120deg, #011d56 0%, #1d4ed8 45%, #0ea5a4 78%, #00ba95 100%);
+}
+.text-brand-gradient {
+  background-image: linear-gradient(100deg, #1d3fa8 0%, #0e7490 55%, #00ba95 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.text-brand-gradient-light {
+  background-image: linear-gradient(100deg, #93c5fd 0%, #5eead4 55%, #34d399 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 .animate-in {
-  animation: slide-in 180ms ease-out;
+  animation: slide-in 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 @keyframes slide-in {
   from {
@@ -39,7 +82,57 @@ body {
     transform: translateY(0);
   }
 }
+@keyframes wave {
+  0%, 60%, 100% { transform: rotate(0deg); }
+  10%, 30% { transform: rotate(14deg); }
+  20% { transform: rotate(-8deg); }
+  40% { transform: rotate(-4deg); }
+  50% { transform: rotate(10deg); }
+}
+.animate-fade {
+  animation: fade 160ms ease-out;
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.page-enter {
+  animation: page 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes page {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
 
+.skeleton {
+  @apply rounded-md bg-slate-200/70;
+  background-image: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.6), transparent);
+  background-size: 200% 100%;
+  animation: shimmer 1.2s infinite;
+}
+@keyframes shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+.scrollbar-thin {
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
+}
 .scrollbar-thin::-webkit-scrollbar {
   height: 8px;
   width: 8px;
@@ -50,5 +143,14 @@ body {
 
 /* Devanagari text sits a little taller */
 .transcript {
-  line-height: 1.75;
+  line-height: 1.8;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    transition-duration: 1ms !important;
+  }
 }

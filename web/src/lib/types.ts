@@ -3,7 +3,7 @@
 export type Role = "owner" | "manager" | "rep";
 export type Temperature = "hot" | "warm" | "cold";
 export type Sentiment = "positive" | "neutral" | "negative";
-export type Plan = "trial" | "starter" | "growth";
+export type Plan = "trial" | "starter" | "growth" | "enterprise";
 export type CallStatus = "uploaded" | "processing" | "done" | "failed" | "no_recording";
 export type CallChannel = "rep_phone" | "ai_receptionist";
 export type CallDirection = "inbound" | "outbound";
@@ -29,6 +29,35 @@ export interface Organization {
   receptionist_enabled: boolean;
   receptionist_minutes_included: number;
   trial_ends_at: string;
+  gstin?: string | null;
+  billing_name?: string | null;
+  billing_address?: string | null;
+  billing_state?: string | null;
+  created_at: string;
+}
+
+export interface Team {
+  id: string;
+  org_id: string;
+  name: string;
+  city: string | null;
+  manager_member_id: string | null;
+  created_at: string;
+}
+
+export interface Payment {
+  id: string;
+  org_id: string;
+  razorpay_order_id: string;
+  razorpay_payment_id: string;
+  amount_paise: number;
+  currency: string;
+  plan: Plan;
+  billing: "annual" | "monthly";
+  seats: number;
+  status: string;
+  method: string | null;
+  invoice_number: string | null;
   created_at: string;
 }
 
@@ -45,6 +74,7 @@ export interface Member {
   last_sync_at: string | null;
   active: boolean;
   is_platform_admin: boolean;
+  team_id?: string | null;
   created_at: string;
 }
 
@@ -225,6 +255,8 @@ export interface TableMap {
   subscriptions: Subscription;
   invites: Invite;
   audit_log: AuditEntry;
+  teams: Team;
+  payments: Payment;
 }
 
 export type TableName = keyof TableMap;

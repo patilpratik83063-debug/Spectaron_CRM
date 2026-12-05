@@ -14,6 +14,8 @@ npm run build
 tar -czf /tmp/spectraon-crm.tgz -C dist .
 scp -i "$KEY" /tmp/spectraon-crm.tgz "$HOST:/tmp/spectraon-crm.tgz"
 scp -i "$KEY" ../deploy/nginx-spectraon-crm.conf "$HOST:/tmp/nginx-spectraon-crm.conf"
+scp -i "$KEY" ../server/index.mjs "$HOST:/var/www/spectraon-crm/api/index.mjs"
+scp -i "$KEY" ../deploy/ecosystem.config.cjs "$HOST:/var/www/spectraon-crm/api/ecosystem.config.cjs"
 
 ssh -i "$KEY" "$HOST" bash -s <<REMOTE
 set -euo pipefail
@@ -24,6 +26,30 @@ ln -sfn $APP_DIR/releases/$REL $APP_DIR/current
 if [ ! -f /etc/nginx/sites-available/spectraon-crm ]; then
   cp /tmp/nginx-spectraon-crm.conf /etc/nginx/sites-available/spectraon-crm
   ln -s /etc/nginx/sites-available/spectraon-crm /etc/nginx/sites-enabled/spectraon-crm
+fi
+# /api → billing API (idempotent: only added if missing)
+if ! grep -q "location /api/" /etc/nginx/sites-available/spectraon-crm; then
+  python3 - <<'PY'
+p = "/etc/nginx/sites-available/spectraon-crm"
+s = open(p).read()
+block = """    # Billing API (Razorpay) — Node on 127.0.0.1:3140 via pm2
+    location /api/ {
+        proxy_pass http://127.0.0.1:3140;
+        proxy_set_header Host \$host;
+        proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto \$scheme;
+        proxy_read_timeout 30s;
+        client_max_body_size 1m;
+    }
+
+"""
+s = s.replace("    # Hashed build assets", block + "    # Hashed build assets", 1)
+open(p, "w").write(s)
+PY
+fi
+# Billing API process
+if [ -f /etc/spectraon-crm/api.env ]; then
+  pm2 startOrReload /var/www/spectraon-crm/api/ecosystem.config.cjs --update-env >/dev/null && pm2 save >/dev/null
 fi
 nginx -t && systemctl reload nginx
 # Keep the 5 most recent releases

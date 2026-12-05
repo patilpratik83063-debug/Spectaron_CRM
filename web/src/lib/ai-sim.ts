@@ -1,8 +1,8 @@
 /**
  * Demo-only stand-in for the AI worker (VAD → ASR → LLM JSON extraction).
  * In production the Python worker writes `transcripts` and `call_insights`;
- * the web app only reads them. These scenarios mirror real Marathi / Hindi /
- * Hinglish telecalling conversations for a Pune travel agency.
+ * the web app only reads them. These scenarios mirror real telecalling
+ * conversations for a Pune travel agency.
  */
 import type { LanguageCode, Sentiment, Temperature } from "./types";
 import { addDays } from "./utils";
@@ -36,16 +36,16 @@ type Scenario = (c: Ctx) => ScenarioOutput;
 const first = (n: string) => n.split(" ")[0];
 
 export const SCENARIOS: Scenario[] = [
-  // 1 — Marathi, Goa family package, hot
+  // 1 — Goa family package, hot
   ({ name, rep, biz }) => ({
-    language: "mr",
-    transcript: `Rep: नमस्कार, मी ${rep} बोलतोय ${biz} मधून. तुम्ही गोवा पॅकेजसाठी चौकशी केली होती ना?
-Customer: हो हो, आम्ही चौघे आहोत, मी, बायको आणि दोन मुलं. २५ डिसेंबरला निघायचं आहे.
-Rep: छान. ३ रात्री ४ दिवसांचं पॅकेज आहे, हॉटेल, नाश्ता आणि साईटसीईंग सगळं धरून.
-Customer: बजेट साधारण चाळीस ते पन्नास हजार आहे. हॉटेल बीचच्या जवळ आहे का?
-Rep: हो, कलंगुट बीचपासून फक्त पाच मिनिटांवर आहे. मुलांसाठी स्विमिंग पूल पण आहे.
-Customer: मग ठीक आहे. मला WhatsApp वर डिटेल्स आणि फोटो पाठवा, उद्या संध्याकाळी फायनल करतो.
-Rep: नक्की, आत्ताच पाठवतो. धन्यवाद!`,
+    language: "en",
+    transcript: `Rep: Hello, this is ${rep} from ${biz}. You had enquired about our Goa package?
+Customer: Yes, we are four people: me, my wife and two kids. We want to leave on 25th December.
+Rep: Great. We have a 3 nights / 4 days package with hotel, breakfast and sightseeing included.
+Customer: Our budget is around forty to fifty thousand. Is the hotel close to the beach?
+Rep: Yes, it is just five minutes from Calangute beach, and there is a swimming pool for the kids.
+Customer: That sounds good. Please send the details and photos on WhatsApp, I will confirm tomorrow evening.
+Rep: Sure, sending them right away. Thank you!`,
     need: "Goa 3N/4D family package for 4 (2 adults, 2 kids) from 25 Dec",
     budget: "₹40,000–50,000",
     next_step: "Send package details and hotel photos on WhatsApp; customer to confirm tomorrow evening",
@@ -55,22 +55,22 @@ Rep: नक्की, आत्ताच पाठवतो. धन्यवा�
     doubts: ["Is the hotel close to the beach?"],
     objections: [],
     summary: `${first(name)} wants a Goa 3N/4D family trip for 4 from 25 Dec with a ₹40–50k budget. Hotel near Calangute beach answered the main doubt. Will confirm tomorrow evening after seeing details.`,
-    suggested_message: `नमस्कार ${first(name)} जी, ${biz} कडून. गोवा ३ रात्री / ४ दिवस फॅमिली पॅकेज (२ मोठे + २ मुलं), २५ डिसेंबरपासून: कलंगुट बीचजवळ हॉटेल, नाश्ता, साईटसीईंग आणि पिकअप-ड्रॉप. हॉटेलचे फोटो आणि अंतिम किंमत लगेच पाठवत आहोत. उद्या संध्याकाळी बोलूया. 🙏`,
+    suggested_message: `Hi ${first(name)}, this is ${biz}. Here is the Goa 3N/4D family package (2 adults + 2 kids) from 25 Dec: hotel near Calangute beach, breakfast, sightseeing and pickup-drop. Sharing hotel photos and the final price now. Talk tomorrow evening!`,
     coaching_tip: "Good discovery on group size and dates. Next time, create urgency: mention that 25 Dec hotel inventory sells out fast.",
     stage: "Interested",
     durationRange: [180, 320],
   }),
-  // 2 — Hinglish, Kashmir honeymoon, warm with price objection
+  // 2 — Kashmir honeymoon, warm with price objection
   ({ name, rep, biz }) => ({
-    language: "hinglish",
-    transcript: `Rep: Hello, main ${rep} bol raha hoon ${biz} se. Aapne Kashmir honeymoon package ke baare mein poocha tha?
-Customer: Haan, January mein jaana hai, 5-6 din ka plan hai.
-Rep: Perfect, humara 5N/6D package hai, Srinagar houseboat, Gulmarg aur Pahalgam cover hota hai.
-Customer: Price kya hai? Online toh 65 thousand mein dikh raha tha.
-Rep: Humara 78 thousand hai, but usme flights se airport pickup, houseboat stay aur Gulmarg gondola tickets included hain.
-Customer: Hmm, thoda zyada hai. Aur January mein snow pakka milega na?
-Rep: January peak snow time hai sir, Gulmarg mein guaranteed.
-Customer: Theek hai, main wife se discuss karke batata hoon. Itinerary bhej do.`,
+    language: "en",
+    transcript: `Rep: Hello, this is ${rep} from ${biz}. You had asked about a Kashmir honeymoon package?
+Customer: Yes, we are planning for January, around 5 to 6 days.
+Rep: Perfect, our 5N/6D package covers a Srinagar houseboat, Gulmarg and Pahalgam.
+Customer: What is the price? Online I saw packages for 65 thousand.
+Rep: Ours is 78 thousand, but it includes airport pickup, the houseboat stay and Gulmarg gondola tickets.
+Customer: Hmm, it is a bit high. And will there definitely be snow in January?
+Rep: January is peak snow season, Gulmarg is guaranteed.
+Customer: Okay, I will discuss with my wife and let you know. Please send the itinerary.`,
     need: "Kashmir 5N/6D honeymoon package in January",
     budget: "~₹65,000–80,000",
     next_step: "Send itinerary with inclusions compared against online price; call back in 2 days",
@@ -80,21 +80,21 @@ Customer: Theek hai, main wife se discuss karke batata hoon. Itinerary bhej do.`
     doubts: ["Will there definitely be snow in January?"],
     objections: ["Online price (₹65k) looks cheaper than ours (₹78k)"],
     summary: `${first(name)} is planning a January Kashmir honeymoon, 5N/6D. Compared our ₹78k price with ₹65k online; we explained the inclusions. Will discuss with spouse.`,
-    suggested_message: `Hi ${first(name)} ji, ${biz} se. Aapka Kashmir honeymoon itinerary (5N/6D: Srinagar houseboat, Gulmarg, Pahalgam) attach kar raha hoon. Airport pickup, houseboat stay aur Gulmarg gondola tickets included hain, jo online packages mein alag se lagte hain. January mein Gulmarg mein snow guaranteed hai ❄️. Koi sawaal ho toh batayiye!`,
+    suggested_message: `Hi ${first(name)}, this is ${biz}. Attaching your Kashmir honeymoon itinerary (5N/6D: Srinagar houseboat, Gulmarg, Pahalgam). Airport pickup, houseboat stay and Gulmarg gondola tickets are included, which online packages charge extra for. January is peak snow season in Gulmarg. Happy to answer any questions!`,
     coaching_tip: "Handle price objections with a line-by-line inclusion comparison in writing. Offer a honeymoon add-on (candle-light dinner) instead of a discount.",
     stage: "Contacted",
     durationRange: [200, 380],
   }),
-  // 3 — Hindi, Shirdi group bus, hot
+  // 3 — Shirdi group bus, hot
   ({ name, rep, biz }) => ({
-    language: "hi",
-    transcript: `Rep: नमस्ते, मैं ${rep}, ${biz} से। आपने शिरडी बस के लिए कॉल किया था?
-Customer: हाँ जी, हमारा बारह लोगों का ग्रुप है, अगले शनिवार को शिरडी जाना है।
-Rep: जी, पुणे से शिरडी एसी पुशबैक बस है, सुबह छह बजे निकलती है।
-Customer: एक आदमी का कितना होगा? हमें पंद्रह सौ के अंदर चाहिए।
-Rep: ग्रुप के लिए चौदह सौ पचास प्रति व्यक्ति, आना-जाना दोनों।
-Customer: ठीक है, सीट लेआउट भेज दो, हम सब एक साथ बैठना चाहते हैं।
-Rep: जी, अभी भेजता हूँ। एडवांस पाँच हज़ार देना होगा।`,
+    language: "en",
+    transcript: `Rep: Hello, this is ${rep} from ${biz}. You called about the Shirdi bus?
+Customer: Yes, we are a group of twelve and want to go to Shirdi next Saturday.
+Rep: We have an AC pushback bus from Pune to Shirdi that leaves at 6 am.
+Customer: How much per person? We need it under fifteen hundred.
+Rep: For a group it is fourteen fifty per person, return included.
+Customer: Okay, please send the seat layout, we all want to sit together.
+Rep: Sure, sending it now. We will need an advance of five thousand.`,
     need: "Pune–Shirdi AC bus, group of 12, next Saturday, return",
     budget: "Under ₹1,500 per person",
     next_step: "Send seat layout and collect ₹5,000 advance",
@@ -104,22 +104,22 @@ Rep: जी, अभी भेजता हूँ। एडवांस पाँ
     doubts: ["Can the whole group sit together?"],
     objections: [],
     summary: `Group of 12 wants Pune–Shirdi AC bus next Saturday, return. Quoted ₹1,450/person, within budget. Needs seat layout; ₹5,000 advance to confirm.`,
-    suggested_message: `नमस्ते ${first(name)} जी, ${biz} से। शिरडी ग्रुप बुकिंग (12 लोग, शनिवार सुबह 6 बजे, पुणे से एसी पुशबैक): ₹1,450 प्रति व्यक्ति, आना-जाना। सीट लेआउट भेज रहा हूँ, आपकी पसंद की 12 सीटें साथ में ब्लॉक कर देंगे। कन्फर्म करने के लिए ₹5,000 एडवांस। 🙏`,
+    suggested_message: `Hi ${first(name)}, this is ${biz}. Shirdi group booking (12 people, Saturday 6 am, AC pushback from Pune): ₹1,450 per person, return included. Sharing the seat layout now, we will block 12 seats together for you. ₹5,000 advance confirms the booking.`,
     coaching_tip: "Great close. Send a UPI payment link in the same message so the advance comes in today.",
     stage: "Visit/Demo",
     durationRange: [120, 220],
   }),
-  // 4 — Marathi, Ashtavinayak seniors, warm
+  // 4 — Ashtavinayak seniors, warm
   ({ name, rep, biz }) => ({
-    language: "mr",
-    transcript: `Rep: नमस्कार काका, ${biz} मधून ${rep} बोलतोय. अष्टविनायक यात्रेबद्दल फोन केला होता.
-Customer: हो, आमच्या सोसायटीतले पंधरा ज्येष्ठ नागरिक आहेत. दोन दिवसांत होईल का?
-Rep: हो, दोन दिवसांची यात्रा आहे, रात्री मुक्काम रांजणगावला.
-Customer: बस एसी आहे का? आणि जेवण शाकाहारी हवं.
-Rep: एसी बस आहे, जेवण पूर्ण शाकाहारी आणि सात्त्विक.
-Customer: किंमत किती?
-Rep: प्रत्येकी साडेतीन हजार, सगळं धरून.
-Customer: सोसायटीच्या मीटिंगमध्ये विचारून रविवारी सांगतो.`,
+    language: "en",
+    transcript: `Rep: Hello sir, this is ${rep} from ${biz}. You called about the Ashtavinayak yatra.
+Customer: Yes, we are fifteen senior citizens from our society. Can it be done in two days?
+Rep: Yes, it is a two-day yatra with a night stay at Ranjangaon.
+Customer: Is the bus AC? And we need vegetarian food.
+Rep: It is an AC bus, and all meals are pure vegetarian.
+Customer: What is the cost?
+Rep: Three thousand five hundred per person, all inclusive.
+Customer: I will check in our society meeting and tell you on Sunday.`,
     need: "Ashtavinayak 2-day yatra for 15 senior citizens",
     budget: "₹3,500 per person quoted",
     next_step: "Customer to confirm after society meeting on Sunday",
@@ -129,7 +129,7 @@ Customer: सोसायटीच्या मीटिंगमध्ये �
     doubts: ["Is the bus AC?", "Is the food pure vegetarian?"],
     objections: ["Needs approval from the society committee"],
     summary: `Society group of 15 seniors interested in a 2-day Ashtavinayak yatra. Confirmed AC bus and pure veg food. Quoted ₹3,500 each; decision after Sunday's society meeting.`,
-    suggested_message: `नमस्कार ${first(name)} काका, ${biz} कडून. अष्टविनायक २ दिवस यात्रा: एसी बस, शुद्ध शाकाहारी जेवण, रांजणगावला मुक्काम. प्रत्येकी ₹३,५०० (सर्व समाविष्ट). सोसायटी मीटिंगसाठी माहितीपत्रक पाठवत आहे. 🙏`,
+    suggested_message: `Hello ${first(name)} ji, this is ${biz}. Ashtavinayak 2-day yatra: AC bus, pure vegetarian meals, night stay at Ranjangaon. ₹3,500 per person, all inclusive. Sharing the brochure for your society meeting.`,
     coaching_tip: "For senior groups, mention medical-kit and step-free darshan help. It is often the deciding factor for families.",
     stage: "Interested",
     durationRange: [150, 260],
@@ -157,15 +157,15 @@ Customer: Perfect. Please email a formal quote with two resort options by Friday
     stage: "Visit/Demo",
     durationRange: [240, 420],
   }),
-  // 6 — Hinglish, Kerala, cold exploring
+  // 6 — Kerala, cold exploring
   ({ name, rep, biz }) => ({
-    language: "hinglish",
-    transcript: `Rep: Hello, ${rep} from ${biz}. Kerala package ki enquiry thi aapki?
-Customer: Haan bas aise hi dekh raha tha, abhi kuch fix nahi hai.
-Rep: Koi dates socha hai? March-April mein bhi achha weather hota hai.
-Customer: Pata nahi, family se baat karni padegi. Shayad summer vacation mein.
-Rep: Koi budget range?
-Customer: Abhi nahi bata sakta. Aap bas brochure bhej do.`,
+    language: "en",
+    transcript: `Rep: Hello, this is ${rep} from ${biz}. You had enquired about a Kerala package?
+Customer: Yes, I was just checking, nothing is fixed yet.
+Rep: Have you thought about dates? March and April also have good weather.
+Customer: Not sure, I need to talk to my family. Maybe in the summer vacation.
+Rep: Any budget range in mind?
+Customer: Can't say right now. Just send me the brochure.`,
     need: "Kerala family trip, just exploring, possibly summer vacation",
     budget: null,
     next_step: "Send Kerala brochure; check back in 2 weeks",
@@ -175,20 +175,20 @@ Customer: Abhi nahi bata sakta. Aap bas brochure bhej do.`,
     doubts: [],
     objections: ["Will discuss with family", "No dates or budget yet"],
     summary: `${first(name)} is only exploring a Kerala trip, maybe in the summer vacation. No dates or budget yet. Asked for a brochure.`,
-    suggested_message: `Hi ${first(name)} ji, ${biz} se. Kerala brochure share kar raha hoon: Munnar, Alleppey houseboat aur Kovalam. Summer vacation ke liye early booking pe best houseboats milte hain. Family ke saath decide karke batayiye 🙂`,
+    suggested_message: `Hi ${first(name)}, this is ${biz}. Sharing our Kerala brochure: Munnar, Alleppey houseboat and Kovalam. Early bookings get the best houseboats for the summer vacation. Let us know once you decide with your family!`,
     coaching_tip: "With exploring leads, ask one anchoring question (number of travellers or month) so the lead can be qualified next time.",
     stage: "Contacted",
     durationRange: [60, 130],
   }),
-  // 7 — Marathi, Mahabaleshwar weekend, warm
+  // 7 — Mahabaleshwar weekend, warm
   ({ name, rep, biz }) => ({
-    language: "mr",
-    transcript: `Rep: नमस्कार, ${biz} मधून ${rep}. महाबळेश्वर वीकेंडसाठी विचारलं होतं?
-Customer: हो, आम्ही दोघं आहोत, या शनिवारी-रविवारी जायचं होतं.
-Rep: या वीकेंडला हॉटेल्स जवळजवळ फुल आहेत, पण एक व्हॅली-व्ह्यू रूम मिळू शकते.
-Customer: किती पडेल? पंधरा हजारपर्यंत चालेल.
-Rep: कारसह चौदा हजार पाचशे होईल.
-Customer: ठीक आहे, पण मला नवऱ्याला विचारावं लागेल. शनिवारी सकाळी फोन करा.`,
+    language: "en",
+    transcript: `Rep: Hello, this is ${rep} from ${biz}. You asked about a Mahabaleshwar weekend?
+Customer: Yes, there are two of us and we wanted to go this Saturday and Sunday.
+Rep: Hotels are almost full this weekend, but I can get you a valley-view room.
+Customer: How much will it cost? Up to fifteen thousand is fine.
+Rep: With the car it will be fourteen thousand five hundred.
+Customer: Okay, but I need to check with my husband. Call me on Saturday morning.`,
     need: "Mahabaleshwar weekend for a couple, this Saturday–Sunday",
     budget: "Up to ₹15,000",
     next_step: "Call back Saturday morning to confirm the valley-view room",
@@ -198,20 +198,20 @@ Customer: ठीक आहे, पण मला नवऱ्याला वि�
     doubts: ["Total cost including car?"],
     objections: ["Needs to check with husband"],
     summary: `Couple wants a Mahabaleshwar weekend this Saturday–Sunday, budget ₹15k. Offered a valley-view room with car for ₹14,500. Call back Saturday morning.`,
-    suggested_message: `नमस्कार ${first(name)} ताई, ${biz} कडून. महाबळेश्वर वीकेंड (२ जण): व्हॅली-व्ह्यू रूम + कार, ₹१४,५००. या वीकेंडला फक्त काही रूम्स शिल्लक आहेत, कन्फर्म करायचं असल्यास कळवा. 🙏`,
+    suggested_message: `Hello ${first(name)}, this is ${biz}. Mahabaleshwar weekend for 2: valley-view room + car for ₹14,500. Only a few rooms are left this weekend, let us know if you want to confirm.`,
     coaching_tip: "Scarcity was mentioned. Offer to hold the room for 2 hours with a small token amount to lock the sale.",
     stage: "Interested",
     durationRange: [100, 200],
   }),
-  // 8 — Hindi, Nagpur sleeper tickets, cold
+  // 8 — Nagpur sleeper tickets, cold
   ({ name, rep, biz }) => ({
-    language: "hi",
-    transcript: `Rep: नमस्ते, ${biz} से ${rep} बोल रहा हूँ।
-Customer: हाँ, पुणे से नागपुर स्लीपर बस का किराया पूछना था।
-Rep: स्लीपर एसी अठारह सौ है, नॉन-एसी बारह सौ।
-Customer: रेड बस पर तो सोलह सौ दिख रहा है।
-Rep: हमारी बस में चार्जिंग पॉइंट और कंबल मिलता है, और टाइम पर पहुँचती है।
-Customer: ठीक है, देखता हूँ, बाद में बताता हूँ।`,
+    language: "en",
+    transcript: `Rep: Hello, this is ${rep} from ${biz}.
+Customer: Yes, I wanted to know the fare for a Pune to Nagpur sleeper bus.
+Rep: The AC sleeper is eighteen hundred, non-AC is twelve hundred.
+Customer: On the booking app it shows sixteen hundred.
+Rep: Our bus has charging points and blankets, and it arrives on time.
+Customer: Okay, I will think about it and let you know.`,
     need: "Pune–Nagpur sleeper bus ticket",
     budget: "~₹1,600",
     next_step: "Share bus amenities and timings; low priority",
@@ -221,22 +221,22 @@ Customer: ठीक है, देखता हूँ, बाद में ब�
     doubts: [],
     objections: ["Cheaper fare on aggregator apps"],
     summary: `Price enquiry for a Pune–Nagpur sleeper. Compared our ₹1,800 AC fare to ₹1,600 on an app. Not committed.`,
-    suggested_message: `नमस्ते ${first(name)} जी, ${biz} से। पुणे–नागपुर एसी स्लीपर: ₹1,800, रात 9 बजे निकलती है, कंबल, चार्जिंग पॉइंट और टाइम पर पहुँचती है। सीट चाहिए तो बताइए। 🙏`,
+    suggested_message: `Hi ${first(name)}, this is ${biz}. Pune to Nagpur AC sleeper: ₹1,800, departs 9 pm, with blankets and charging points, and it arrives on time. Let us know if you need a seat.`,
     coaching_tip: "For price shoppers, mention the direct-booking benefit (free date change) rather than defending the price.",
     stage: "Contacted",
     durationRange: [45, 110],
   }),
-  // 9 — Hinglish, Dubai, warm with passport doubt
+  // 9 — Dubai, warm with passport doubt
   ({ name, rep, biz }) => ({
-    language: "hinglish",
-    transcript: `Rep: Hi, ${rep} from ${biz}. Dubai package ke liye call kiya tha?
-Customer: Haan, February mein family ke saath jaana hai, 4 log.
-Rep: 4N/5D package hai, Burj Khalifa, desert safari, Dhow cruise sab included.
-Customer: Visa aap karoge? Aur mere son ka passport March mein expire ho raha hai, chalega?
-Rep: Visa hum karenge. Passport ki validity 6 mahine chahiye, toh renew karwana padega.
-Customer: Achha. Total kitna aayega?
-Rep: Approx 1.6 lakh for 4, flights included.
-Customer: Theek hai, passport ka dekh ke batata hoon.`,
+    language: "en",
+    transcript: `Rep: Hi, this is ${rep} from ${biz}. You called about a Dubai package?
+Customer: Yes, we want to go in February with the family, four people.
+Rep: We have a 4N/5D package with Burj Khalifa, desert safari and a Dhow cruise included.
+Customer: Will you handle the visa? And my son's passport expires in March, is that okay?
+Rep: Yes, we handle the visa. The passport needs 6 months validity, so it will need renewal.
+Customer: I see. What is the total?
+Rep: Approximately 1.6 lakh for four, flights included.
+Customer: Okay, I will sort out the passport and let you know.`,
     need: "Dubai 4N/5D family package for 4 in February, with visa",
     budget: "~₹1.6 lakh for 4",
     next_step: "Customer to renew son's passport; follow up next week",
@@ -246,19 +246,19 @@ Customer: Theek hai, passport ka dekh ke batata hoon.`,
     doubts: ["Will a passport expiring in March work?", "Is visa handled by us?"],
     objections: ["Passport renewal pending"],
     summary: `Family of 4 wants a Dubai 4N/5D trip in February, about ₹1.6L with flights and visa. Son's passport expires in March and needs renewal first.`,
-    suggested_message: `Hi ${first(name)} ji, ${biz} se. Dubai 4N/5D family package (4 pax, Feb): Burj Khalifa, desert safari, Dhow cruise, visa aur flights included, approx ₹1.6 lakh. Note: passport kam se kam 6 mahine valid hona chahiye, toh son ka passport renew karwa lijiye. Tatkal process ke liye hum help kar sakte hain.`,
+    suggested_message: `Hi ${first(name)}, this is ${biz}. Dubai 4N/5D family package (4 people, Feb): Burj Khalifa, desert safari, Dhow cruise, visa and flights included, approx ₹1.6 lakh. Note: passports need at least 6 months validity, so please renew your son's passport. We can help with the Tatkal process.`,
     coaching_tip: "Offer help with the passport (Tatkal checklist). Removing blockers keeps the deal moving.",
     stage: "Interested",
     durationRange: [180, 300],
   }),
-  // 10 — Marathi, refund complaint, negative
+  // 10 — refund complaint, negative
   ({ name, rep, biz }) => ({
-    language: "mr",
-    transcript: `Customer: मी मागच्या महिन्यात कोकण ट्रिप कॅन्सल केली होती, अजून रिफंड आलेला नाही.
-Rep: सॉरी सर, ${rep} बोलतोय ${biz} मधून. तुमचा बुकिंग नंबर सांगाल का?
-Customer: तीन वेळा फोन केला, कोणी उत्तर देत नाही. हे बरोबर नाही.
-Rep: मी समजू शकतो. मी आजच अकाउंट्सशी बोलून तुम्हाला अपडेट देतो.
-Customer: आज संध्याकाळपर्यंत सांगा, नाहीतर मी ऑनलाइन रिव्ह्यू लिहीन.`,
+    language: "en",
+    transcript: `Customer: I cancelled my Konkan trip last month and the refund still hasn't come.
+Rep: Sorry about that sir, this is ${rep} from ${biz}. Could you share your booking number?
+Customer: I have called three times and nobody answers. This is not right.
+Rep: I understand. I will talk to accounts today and update you.
+Customer: Tell me by this evening, otherwise I will write an online review.`,
     need: "Refund for cancelled Konkan trip",
     budget: null,
     next_step: "Escalate to accounts today and update the customer by evening",
@@ -268,7 +268,7 @@ Customer: आज संध्याकाळपर्यंत सांगा, 
     doubts: ["When will the refund arrive?"],
     objections: ["Unhappy with the delay and unanswered calls"],
     summary: `Upset customer: refund for last month's cancelled Konkan trip is still pending after 3 calls. Threatening an online review. Escalate to accounts and update by evening.`,
-    suggested_message: `नमस्कार ${first(name)} जी, ${biz} कडून. उशिराबद्दल मनापासून क्षमस्व. तुमच्या कोकण ट्रिपच्या रिफंडसाठी आमच्या अकाउंट्स टीमकडे आजच पाठपुरावा केला आहे. आज संध्याकाळपर्यंत तुम्हाला नक्की अपडेट देतो. 🙏`,
+    suggested_message: `Hello ${first(name)}, this is ${biz}. We sincerely apologise for the delay. We have escalated your Konkan trip refund to our accounts team today and will update you by this evening for sure.`,
     coaching_tip: "Good empathy. Always give the customer a specific time for the update, and ask the owner to call personally if a refund is over 7 days late.",
     stage: "Lost",
     durationRange: [90, 180],

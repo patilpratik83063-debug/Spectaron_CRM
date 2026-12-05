@@ -217,7 +217,7 @@ export function buildSeed() {
           const t = new Date(at.getTime() + between(2, 20) * 60000);
           activities.push({ id: id(), org_id: org.id, lead_id: lead.id, type: "whatsapp_out", ref_id: callId, body: out.suggested_message, member_id: rep.id, created_at: iso(t) });
           if (rnd() < 0.45) {
-            activities.push({ id: id(), org_id: org.id, lead_id: lead.id, type: "whatsapp_in", ref_id: null, body: pick(["Thanks, will check and revert 👍", "Ok", "Can you share hotel photos?", "Price thoda kam hoga kya?", "धन्यवाद, कळवतो", "ठीक है, शाम को बात करते हैं"]), member_id: null, created_at: iso(new Date(t.getTime() + between(10, 240) * 60000)) });
+            activities.push({ id: id(), org_id: org.id, lead_id: lead.id, type: "whatsapp_in", ref_id: null, body: pick(["Thanks, will check and revert 👍", "Ok", "Can you share hotel photos?", "Price thoda kam hoga kya?", "Thank you, will let you know", "Okay, let's talk in the evening"]), member_id: null, created_at: iso(new Date(t.getTime() + between(10, 240) * 60000)) });
           }
         }
       }
@@ -274,7 +274,7 @@ export function buildSeed() {
     const out = runScenario(receptionistScenarios[i % 4]!, { name: lead.name, rep: "Sahyadri AI", biz: org.name }, at);
     const duration = between(70, 160);
     calls.push({ id: callId, org_id: org.id, lead_id: lead.id, member_id: null, phone: lead.phone, direction: "inbound", started_at: iso(at), duration_s: duration, audio_path: `${org.id}/${callId}.opus`, status: "done", channel: "ai_receptionist", outcome: null, error: null, created_at: iso(at) });
-    transcripts.push({ id: id(), call_id: callId, org_id: org.id, text: `AI: नमस्कार, ${org.name} मध्ये आपले स्वागत आहे. मी आपली कशी मदत करू शकते?\n${out.transcript.split("\n").filter((l) => l.startsWith("Customer")).join("\nAI: जी, नोंद घेतली.\n")}\nAI: धन्यवाद! आमचे प्रतिनिधी १५ मिनिटांत तुम्हाला कॉल करतील.`, language: out.language, asr_model: "sarvam-saarika-v2", audio_seconds: duration });
+    transcripts.push({ id: id(), call_id: callId, org_id: org.id, text: `AI: Hello, thank you for calling ${org.name}. How can I help you?\n${out.transcript.split("\n").filter((l) => l.startsWith("Customer")).join("\nAI: Noted, thank you.\n")}\nAI: Thank you! Our team will call you back within 15 minutes.`, language: out.language, asr_model: "sarvam-saarika-v2", audio_seconds: duration });
     insights.push({ id: id(), call_id: callId, org_id: org.id, customer_name: lead.name, need: out.need, budget: out.budget, next_step: "Owner to call back within 15 minutes", follow_up_date: iso(new Date(at.getTime() + 15 * 60000)), temperature: out.temperature, sentiment: out.sentiment, doubts: out.doubts, objections: [], summary: `[AI Receptionist] ${out.summary}`, suggested_message: out.suggested_message, coaching_tip: null, llm_tokens: estimateTokens(out.transcript) });
     activities.push({ id: id(), org_id: org.id, lead_id: lead.id, type: "call", ref_id: callId, body: null, member_id: null, created_at: iso(at) });
     usage.push(

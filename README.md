@@ -54,3 +54,28 @@ The same UI then works against Postgres. Sign-in uses OTP or Google. A new user 
 - **Edge functions**: `razorpay-create-subscription` (Billing calls it in Supabase mode), the Razorpay webhook that updates `subscriptions`, `organizations.plan` and `seats`, the 8 pm digest cron and the audio-retention purge.
 - **LiveKit receptionist agent** (weeks 9–11).
 - UI language switch (A5), lead-source webhooks (D9) and Google Sheets sync (D10).
+
+## Billing API (Razorpay)
+
+`server/index.mjs` is a zero-dependency Node service behind nginx at `/api` (pm2 process `spectraon-crm-api` on the VPS).
+
+- Prices are computed on the server. The browser can't change the amount.
+- Flow: `POST /api/billing/order` → Razorpay Checkout → `POST /api/billing/verify`. Verify does an HMAC signature check, matches the order and payment, captures the payment and returns a GST receipt.
+- `POST /api/billing/webhook` records `payment.captured` when `RAZORPAY_WEBHOOK_SECRET` is set.
+- The Razorpay account caps a single payment at ₹50,000 (`RAZORPAY_MAX_ORDER_INR`). Bigger annual plans are steered to monthly billing or to an invoice.
+- Secrets live only in `/etc/spectraon-crm/api.env` on the server (mode 600) and in `server/.env` locally. Both are gitignored. Razorpay restricts API calls to whitelisted IPs, so orders work from the VPS, not from a laptop.
+- With `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` set, verified payments are written to `payments`, `subscriptions` and `organizations`.
+
+## Auth
+
+With Supabase configured, people can sign in with Google, email and password (sign-up, forgot and reset at `/reset-password`), or mobile OTP. The demo stays reachable through "Explore the live demo".
+
+## Database
+
+`supabase/setup.sql` contains every migration in one file. Paste it into Supabase → SQL Editor → Run.
+
+It has been checked on Postgres 16 with Supabase stubs: 17 tables, RLS on all of them, 43 policies, and 28 security checks pass. The checks cover tenant isolation, rep scoping, billing protection, no fake payments, seat limits and anonymous access.
+
+## Deploy
+
+`bash deploy/deploy.sh` builds the web app, uploads a new version (atomic switch, keeps 5), ships the API, reloads pm2 and nginx.

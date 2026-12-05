@@ -7,3 +7,5 @@ rzp-key*.csv
 *.csv.key
 server/.env
 server/data/
+web/tsconfig.tsbuildinfo
+*.tsbuildinfo

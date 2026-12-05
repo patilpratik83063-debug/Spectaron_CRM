@@ -20,7 +20,7 @@ SSH_KEY="${SSH_KEY:-$HOME/.ssh/spectraon_vps}"
 cd "$(dirname "$0")/.."
 MGMT="https://api.supabase.com/v1/projects/${REF}"
 auth=(-H "Authorization: Bearer ${SUPABASE_ACCESS_TOKEN}" -H "Content-Type: application/json")
-PY=$(command -v python3 || command -v python)
+PY=$(command -v python || command -v python3)
 
 echo "1/6  Checking project access…"
 curl -fsS "${auth[@]}" "$MGMT" | "$PY" -c "import sys,json; d=json.load(sys.stdin); print('     project:', d.get('name'), '| region:', d.get('region'), '| status:', d.get('status'))"
@@ -58,6 +58,17 @@ printf 'SUPABASE_URL=%s\nSUPABASE_SERVICE_ROLE_KEY=%s\n' "$SB_URL" "$SERVICE_KEY
   pm2 delete spectraon-crm-api >/dev/null 2>&1 || true
   env -u ALLOWED_ORIGINS -u SUPABASE_URL -u SUPABASE_SERVICE_ROLE_KEY pm2 start /var/www/spectraon-crm/api/ecosystem.config.cjs >/dev/null && pm2 save >/dev/null
   echo "     api.env updated ($(wc -l < "$f") lines, mode $(stat -c %a "$f")), billing API restarted"'
+
+# Google OAuth client: use env vars, or the client_secret_*.json downloaded from Google Cloud (project root)
+if [ -z "${GOOGLE_CLIENT_ID:-}" ]; then
+  GJSON=$(ls client_secret_*.json 2>/dev/null | head -1 || true)
+  if [ -n "$GJSON" ]; then
+    GOOGLE_CLIENT_ID=$("$PY" -c "import json,sys; d=json.load(open(sys.argv[1])); print((d.get('web') or d.get('installed'))['client_id'])" "$GJSON")
+    GOOGLE_CLIENT_SECRET=$("$PY" -c "import json,sys; d=json.load(open(sys.argv[1])); print((d.get('web') or d.get('installed'))['client_secret'])" "$GJSON")
+    export GOOGLE_CLIENT_ID GOOGLE_CLIENT_SECRET
+    echo "     Google OAuth client loaded from $GJSON"
+  fi
+fi
 
 echo "5/6  Updating Supabase Auth settings…"
 BODY=$("$PY" - "$APP" <<'PY'

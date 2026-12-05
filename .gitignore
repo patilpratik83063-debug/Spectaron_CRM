@@ -9,3 +9,6 @@ server/.env
 server/data/
 web/tsconfig.tsbuildinfo
 *.tsbuildinfo
+image*.png
+client_secret_*.json
+*.apps.googleusercontent.com.json
